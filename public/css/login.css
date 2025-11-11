@@ -1,0 +1,143 @@
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&family=Playfair+Display:wght@600&display=swap');
+
+/* Sticky footer */
+html, body { height:100%; }
+body { margin:0; }
+body#principal { min-height:100vh; display:flex; flex-direction:column; }
+main { flex:1 0 auto; }
+span.infotudo { flex:0 0 auto; }
+footer#principio { margin-top:auto; }
+
+:root{
+  --ink:#0f172a;
+  --muted:#6b7280;
+  --ring:#111;
+  --bg:#fff;
+  --card:#fff;
+  --accent:#111;
+  --error:#e53e3e;
+
+  --sans:'Open Sans', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  --serif:'Playfair Display', serif;
+}
+
+*, *::before, *::after{ box-sizing:border-box; }
+html, body{ background:var(--bg); color:var(--ink); }
+body{
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  font-family:var(--sans);
+  text-rendering:optimizeLegibility;
+}
+/* garante herança global (header/footer/inputs etc.) */
+:where(button, input, textarea, select, optgroup, option){ font:inherit; }
+:where(header, footer, nav, main, aside, section, article){ font-family:inherit; }
+img{ max-width:100%; height:auto; display:block; }
+
+.container{ max-width:1100px; margin:0 auto; padding:0 16px; }
+
+/* ===== Login ===== */
+.login-container{
+  max-width:1100px; margin:0 auto;
+  padding:40px 16px;
+  display:flex; justify-content:center; align-items:center;
+}
+.second-column{
+  width:100%; max-width:380px;
+  background:var(--card);
+  border:2px solid var(--ring);
+  border-radius:12px;
+  padding:24px 20px;
+  box-shadow:0 8px 22px rgba(17,17,17,.06);
+  text-align:center;
+}
+.title-second{
+  margin:0 0 16px;
+  font-family:var(--serif);     /* Playfair como nos títulos “hero” */
+  font-size:28px;               /* mesma métrica */
+  letter-spacing:.02em;
+  position:relative;
+}
+.title-second::after{
+  content:"";
+  display:block;
+  width:64px; height:3px;
+  margin:10px auto 0;
+  background:var(--ink); opacity:.12; border-radius:999px;
+}
+
+.form{ display:flex; flex-direction:column; gap:14px; }
+
+/* campo “card leve” com a mesma linguagem */
+.label-input{
+  display:flex; align-items:center;
+  border:2px solid #e5e7eb;           /* usa a linha clara, não o anel */
+  border-radius:12px;
+  padding:10px 12px;
+  background:var(--card);
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+.label-input:focus-within{
+  border-color:var(--ring);
+  box-shadow:0 0 0 3px rgba(17,17,17,.08);
+}
+.label-input i{ margin-right:8px; color:var(--muted); }
+.label-input input{
+  border:none; outline:none; flex:1; font-size:15.5px;
+  background:transparent; color:var(--ink);
+}
+
+/* botão com mesma intensidade de raio/sombra */
+.btn{
+  border:none; cursor:pointer; border-radius:12px;
+  padding:12px 16px; font-size:15.5px; font-weight:600;
+  transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease, background .2s ease;
+}
+.btn-second{ background:var(--accent); color:#fff; }
+.btn-second:hover{ transform:translateY(-1px); box-shadow:0 8px 20px rgba(17,17,17,.12); }
+.btn-second:active{ transform:translateY(0); opacity:.95; }
+
+.password{
+  display:inline-block; margin-top:12px; font-size:14px; color:var(--muted);
+  text-decoration:none; transition:color .2s ease;
+}
+.password:hover{ color:var(--accent); }
+.error{ font-size:14px; color:var(--error); margin:8px 0; }
+
+/* ===== Fale Conosco / Redes — igual aos outros blocos ===== */
+span.infotudo{
+  background:#111; color:#fff; width:100%;
+  display:flex; justify-content:center; align-items:flex-start; flex-wrap:wrap;
+  gap:72px; padding:48px 16px; margin:0; box-sizing:border-box;
+}
+span.infotudo .informacoes, span.infotudo .redes{ background:transparent; flex:0 1 520px; }
+span.infotudo .endereco, span.infotudo .redessociais{
+  max-width:520px; width:100%; text-align:center; color:#e5e7eb; margin:0; padding:0;
+}
+span.infotudo .fale, span.infotudo .redessociais h3{
+  color:#fff; margin:0 0 10px; font-weight:700; letter-spacing:.02em;
+  font-family:var(--sans);          /* igual ao “CELEIRO” */
+}
+span.infotudo .numero{ color:#fff; font-size:32px; line-height:1.1; margin:6px 0 14px; font-weight:600; }
+span.infotudo .info{ color:#cbd5e1; font-size:14px; line-height:1.5; margin:0; }
+span.infotudo img.insta, span.infotudo img.face{
+  width:36px; height:36px; margin:6px 6px 0; display:inline-block; vertical-align:middle;
+  filter:invert(1) brightness(1.2); opacity:.95;
+}
+span.infotudo + footer#principio{ margin-top:0 !important; }
+
+/* Responsivo */
+@media (max-width:992px){
+  span.infotudo{ gap:28px; padding:36px 16px; }
+  span.infotudo .numero{ font-size:26px; }
+}
+@media (max-width:480px){
+  .login-container{ padding:24px 12px; }
+  .second-column{ padding:20px 16px; }
+  .title-second{ font-size:26px; }
+  span.infotudo{ padding:28px 12px; }
+  span.infotudo .numero{ font-size:22px; }
+}
+
+/* última seção sem margem extra */
+main > section:last-of-type{ margin-bottom:0; }

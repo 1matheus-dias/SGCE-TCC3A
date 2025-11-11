@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Arquivados</title>
+
+  <base href="/" />
+
+  <link rel="stylesheet" href="/css/header_main.css<%= typeof assetVersion !== 'undefined' ? ('?v='+assetVersion) : '' %>">
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.2/css/all.css">
+  <link rel="stylesheet" href="/css/arquivados.css<%= typeof assetVersion !== 'undefined' ? ('?v='+assetVersion) : '' %>">
+  <link rel="icon" type="image/png" href="/imagens/favicon.ico"/>
+
+  <style>
+    #inicial.header-main { z-index: 4000; }
+    #inicial.header-main .user-dropdown { z-index: 5000; }
+    /* linha clicável */
+    body#arquivados .tabela-arquivados tbody tr.arch-row { cursor:pointer; }
+  </style>
+</head>
+<body id="arquivados">
+  <%- include('../partials/header_main', { user }) %>
+
+  <main class="page-wrap">
+    <div class="container">
+      <header class="page-header">
+        <h2>Lista de Eventos Arquivados</h2>
+      </header>
+
+      <section class="card table-card">
+        <div class="table-responsive">
+          <%
+            const _arquivados =
+              Array.isArray(arquivados) ? arquivados
+              : Array.isArray(eventosArquivados) ? eventosArquivados
+              : Array.isArray(eventos) ? eventos.filter(e => e && e.arquivado)
+              : [];
+          %>
+
+          <table class="tabela-arquivados" id="archived-table">
+            <thead>
+              <tr>
+                <th>Nome do Evento</th>
+                <th>Data de Arquivamento</th>
+                <th>Descrição</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (_arquivados.length === 0) { %>
+                <tr>
+                  <td colspan="3" style="text-align:center; opacity:.75; padding:16px;">
+                    Nenhum evento arquivado encontrado.
+                  </td>
+                </tr>
+              <% } else { %>
+                <% _arquivados.forEach(ev => { 
+                     const nome = (ev && (ev.nomeEvento || ev.titulo)) || '';
+                     const dRaw = ev && (ev.dataArquivamento || ev.dataArquivo || ev.dataEvento || ev.data);
+                     let out = '—';
+                     if (dRaw) {
+                       const dStr = String(dRaw).slice(0,10);
+                       const parsed = new Date(dStr + 'T00:00:00');
+                       out = isNaN(parsed) ? dStr : parsed.toLocaleDateString('pt-BR');
+                     }
+                     const rawDesc = (ev && (ev.descricao || ev.observacao)) || '';
+                     const shortDesc = String(rawDesc).replace(/tipo\s*[:=]\s*[^;,\n]+[;,\s]*/gi, '').trim();
+                %>
+                  <tr class="arch-row"
+                      data-nome="<%= nome %>"
+                      data-data="<%= out %>"
+                      data-desc="<%= rawDesc %>">
+                    <td><%= nome %></td>
+                    <td><%= out %></td>
+                    <td><%= shortDesc %></td>
+                  </tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL DE DETALHES -->
+  <div id="arch-modal" class="modal" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="arch-title">
+      <button class="close" type="button" aria-label="Fechar">✕</button>
+      <h2 id="arch-title">—</h2>
+      <div class="modal-grid">
+        <p><strong>Data de Arquivamento:</strong> <span id="arch-data">—</span></p>
+        <p><strong>Cliente:</strong> <span id="arch-cliente">—</span></p>
+        <p><strong>Qtd. Pessoas:</strong> <span id="arch-qtd">—</span></p>
+        <p><strong>Serviços:</strong> <span id="arch-servicos">—</span></p>
+        <p><strong>Preço:</strong> <span id="arch-preco">—</span></p>
+        <p><strong>Forma de Pagamento:</strong> <span id="arch-forma">—</span></p>
+        <p style="grid-column:1/-1"><strong>Observação:</strong> <span id="arch-obs">—</span></p>
+      </div>
+    </div>
+  </div>
+
+  <%- include('../partials/footer_main') %>
+  <script src="/js/header_main.js<%= typeof assetVersion !== 'undefined' ? ('?v='+assetVersion) : '' %>" defer></script>
+
+  <script>
+    (function(){
+      const modal = document.getElementById('arch-modal');
+      const closeBtn = modal.querySelector('.close');
+  
+      function openModal(){ modal.classList.add('is-open'); modal.setAttribute('aria-hidden','false'); }
+      function closeModal(){ modal.classList.remove('is-open'); modal.setAttribute('aria-hidden','true'); }
+  
+      // ✅ parser robusto: lê por linhas (agora com \r?\n de verdade) e
+      // também faz fallback usando regex com flag 'm' (início de linha)
+      function parseDescricao(desc){
+        const text = String(desc || '');
+        const norm = text.replace(/\r\n/g, '\n');
+  
+        // tenta via regex multiline direto (não depende de split)
+        const take = (re) => {
+          const m = norm.match(re);
+          return m ? m[1].trim() : '';
+        };
+  
+        const cliente = take(/^\s*Cliente:\s*(.*)$/mi);
+        const qtd     = take(/^\s*Qtd\.?\s*Pessoas:\s*(.*)$/mi);
+        let servicos  = take(/^\s*Servi[cç]os:\s*(.*)$/mi);
+  
+        // remove "tipo=..." de serviços
+        servicos = servicos
+          .split(/[;,]/).map(s => s.trim()).filter(Boolean)
+          .filter(s => !/^tipo\s*[:=]/i.test(s))
+          .join('; ');
+  
+        let preco   = take(/^\s*Pre[çc]o:\s*(?:R\$\s*)?(.*)$/mi);
+        if (preco) preco = 'R$ ' + preco;
+  
+        // aceita "Forma de Pagamento" e "Forma Pagamento"
+        const forma = take(/^\s*Forma(?:\s*de)?\s*Pagamento:\s*(.*)$/mi);
+        const obs   = take(/^\s*Observa[cç][aã]o:\s*(.*)$/mi);
+  
+        return { cliente, qtd, servicos, preco, forma, obs };
+      }
+  
+      document.querySelectorAll('#archived-table tbody tr.arch-row').forEach(tr=>{
+        tr.addEventListener('click', ()=>{
+          const nome = tr.getAttribute('data-nome') || '—';
+          const data = tr.getAttribute('data-data') || '—';
+          const desc = tr.getAttribute('data-desc') || '';
+  
+          const info = parseDescricao(desc);
+  
+          document.getElementById('arch-title').textContent    = nome;
+          document.getElementById('arch-data').textContent     = data;
+          document.getElementById('arch-cliente').textContent  = info.cliente || '—';
+          document.getElementById('arch-qtd').textContent      = info.qtd || '—';
+          document.getElementById('arch-servicos').textContent = info.servicos || '—';
+          document.getElementById('arch-preco').textContent    = info.preco || '—';
+          document.getElementById('arch-forma').textContent    = info.forma || '—';
+          document.getElementById('arch-obs').textContent      = info.obs || '—';
+  
+          openModal();
+        });
+      });
+  
+      closeBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e)=>{ if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') closeModal(); });
+    })();
+  </script>
+  
+</body>
+</html>

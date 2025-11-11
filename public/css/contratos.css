@@ -1,0 +1,193 @@
+:root{
+  /* fundo claro */
+  --body-bg:#f5f7fb;
+  --bg-accent-1:rgba(96,165,250,.12);
+  --bg-accent-2:rgba(52,211,153,.10);
+
+  /* card dark (contraste) */
+  --card-bg:#0c0c0c;
+  --card-glass:rgba(255,255,255,.02);
+
+  --text-1:#ffffff;   /* texto dentro do card */
+  --text-2:#c5c7ce;
+  --text-3:#111318;   /* títulos fora do card */
+
+  --placeholder:#9aa0a6;
+  --line-dark:#1a1a1a;
+  --line-soft:#232323;
+  --line-white:#dfe3ea;
+
+  --accent:#60a5fa;
+  --accent-2:#34d399;
+
+  --shadow-1:0 10px 26px rgba(0,0,0,.12);
+  --shadow-2:0 18px 40px rgba(0,0,0,.18);
+  --ring:0 0 0 3px rgba(96,165,250,.25);
+
+  --header-h: 90px; /* altura do header fixo */
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Open Sans',Arial,sans-serif;
+  color:var(--text-1);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, var(--bg-accent-1), transparent 60%),
+    radial-gradient(1000px 800px at 100% 10%, var(--bg-accent-2), transparent 60%),
+    var(--body-bg);
+}
+
+/* header fixo já existente */
+body#contratos{padding-top:var(--header-h)}
+
+/* ===== layout base ===== */
+/* CENTRALIZA título + cards no CENTRO do viewport (descontando header) */
+#contratos .page-wrap{
+  min-height: calc(100vh - var(--header-h));
+  display: flex;
+  align-items: center;     /* centro vertical */
+  justify-content: center; /* centro horizontal */
+  padding: 28px 0 60px;
+}
+
+#contratos .container{
+  width: min(1120px, 92vw);
+  margin: 0 auto; /* garante centro horizontal */
+  padding: 0 6px;
+}
+
+#contratos .page-header{
+  margin: 0 0 22px;
+  text-align: center;
+}
+#contratos .page-header h2{
+  margin: 0;
+  font-size: clamp(22px,3.2vw,34px);
+  font-weight: 900;
+  letter-spacing: .2px;
+  color: var(--text-3);
+}
+
+/* grid de cartões (um ou mais) */
+#contratos .cards-grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 22px;
+  align-items: stretch;
+  width: 100%;
+}
+
+/* ===== card ===== */
+#contratos .card{
+  position: relative;
+  display: grid;
+  grid-auto-flow: row;
+  row-gap: 14px;
+
+  justify-items: center;   /* centro horizontal do conteúdo */
+  align-content: center;   /* centro vertical do conteúdo */
+
+  text-align: center !important;
+
+  min-height: 220px;
+  padding: 26px 22px;
+  color: var(--text-1);
+  background:
+    linear-gradient(180deg, var(--card-glass), rgba(255,255,255,0) 60%) border-box,
+    linear-gradient(180deg,#0b0b0b,#0c0c0c) padding-box;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  box-shadow: var(--shadow-1);
+  transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease, background .25s ease;
+  backdrop-filter: saturate(120%) blur(2px);
+  overflow: hidden;
+  isolation: isolate;
+}
+#contratos .card::before{
+  content:"";
+  position:absolute; inset:-2px;
+  border-radius:18px;
+  background:
+    radial-gradient(600px 180px at 10% -10%, rgba(96,165,250,.18), transparent 50%),
+    radial-gradient(500px 200px at 120% 0%, rgba(52,211,153,.12), transparent 50%);
+  opacity:.35; pointer-events:none; z-index:0;
+}
+#contratos .card:hover{
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
+  border-color: #2a2a2a;
+}
+
+#contratos .card h3{
+  position: relative; z-index: 1;
+  font-size: clamp(18px,2.2vw,22px);
+  margin: 0;
+  font-weight: 900;
+  letter-spacing: .2px;
+}
+#contratos .card p{
+  position: relative; z-index: 1;
+  margin: 0;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+
+#contratos .card-actions{
+  position: relative; z-index: 1;
+  width: 100%;
+  display: flex;
+  justify-content: center !important; /* força no meio */
+  align-items: center;
+  margin-top: 0;
+}
+
+/* ===== botão ===== */
+#contratos .btn{
+  display: inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-width: 220px;
+  height: 46px; padding: 0 20px; border-radius: 12px;
+  background: linear-gradient(180deg,#1a1a1a,#0f0f0f);
+  border: 1px solid #2a2a2a;
+  color: #fff; font-weight: 900; text-decoration: none; cursor: pointer;
+  transition: transform .12s ease, filter .12s ease, box-shadow .15s ease, border-color .15s ease;
+  box-shadow: 0 6px 18px rgba(0,0,0,.25);
+  line-height: 1;
+  margin: 0 auto; /* garante centralização se algo sobrescrever */
+}
+#contratos .btn i{ font-size:14px }
+#contratos .btn:hover{
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  border-color: #3a3a3a;
+  box-shadow: 0 14px 30px rgba(0,0,0,.35);
+}
+#contratos .btn:active{ transform: translateY(0) scale(.98) }
+#contratos .btn:focus-visible{ outline: none; box-shadow: var(--ring) }
+
+#contratos .btn.btn--download{
+  background:
+    linear-gradient(180deg, rgba(96,165,250,.15), rgba(96,165,250,.0)) padding-box,
+    linear-gradient(180deg,#171717,#0f0f0f) padding-box;
+  border-image: linear-gradient(90deg, rgba(96,165,250,.65), rgba(52,211,153,.55)) 1;
+}
+#contratos .btn.btn--download:hover{
+  filter:none;
+  box-shadow: 0 18px 34px rgba(96,165,250,.12), 0 6px 16px rgba(0,0,0,.28);
+}
+
+/* ===== acessibilidade/motion ===== */
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important}
+}
+
+/* ===== responsivo ===== */
+@media (max-width:900px){
+  #contratos .container{ padding:0 10px }
+}
+@media (max-width:720px){
+  #contratos .page-wrap{ padding:20px 0 44px }
+  #contratos .card{ padding:18px }
+  #contratos .card-actions{ justify-content:center }
+}

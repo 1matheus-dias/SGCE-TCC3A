@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Localização</title>
+  <link rel="stylesheet" type="text/css" href="/css/formatar.css"/>
+  <link rel="stylesheet" href="/css/localizacao.css">
+  <link rel="icon" type="image/x-icon" href="imagens/.png"/>
+  <link rel="icon" type="image/png" href="/imagens/favicon.ico"/>
+
+</head>
+<body id="principal">
+  <%- include('../partials/header_user') %>
+
+  <article id="localizacao">
+    <h1 class="titulolocalizacao">LOCALIZAÇÃO</h1>
+    <span class="sub">
+      <p>Venha conhecer nosso espaço! <br>Consulte o mapa e descubra como chegar até o Celeiro de Eventos, onde momentos especiais acontecem.</p>
+    </span>
+    <div class="mapa">
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3486.5641863353835!2d-49.6375301!3d-29.0890207!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95223d001b71681f%3A0x9575cc09f3774319!2sCeleiro%20Eventos!5e0!3m2!1spt-BR!2sbr!4v1734195122033!5m2!1spt-BR!2sbr" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </article>
+
+  <%- include('../partials/contato_footer_user') %>
+  <%- include('../partials/footer_user') %>
+</body>
+</html>

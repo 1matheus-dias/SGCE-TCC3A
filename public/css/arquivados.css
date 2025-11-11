@@ -1,0 +1,209 @@
+:root{
+  --body-bg:#f4f5f7;
+  --card-bg:#000000;
+  --text-1:#ffffff;
+  --text-2:#e5e7eb;
+  --text-3:#000000;
+  --placeholder:#cbd5e1;
+  --line-dark:#1a1a1a;
+  --line-white:#ffffff;
+  --shadow-1:0 8px 24px rgba(0,0,0,.18);
+  --shadow-2:0 10px 30px rgba(0,0,0,.22);
+  --danger:#e11d48;
+}
+
+*{ box-sizing:border-box }
+html, body{ height:100% }
+
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Open Sans',Arial,sans-serif;
+  color:var(--text-1);
+  background:var(--body-bg);
+}
+
+/* ===== Página Arquivados ===== */
+body#arquivados{ padding-top:90px }
+
+/* Escopo — nada aqui afeta o header */
+body#arquivados .container{ width:min(1240px,92vw); margin:0 auto }
+
+body#arquivados .page-wrap{ padding:20px 0 40px }
+body#arquivados .page-header{ margin:0 0 14px }
+body#arquivados .page-header h2{
+  margin:0;
+  font-size:clamp(20px,2.6vw,28px);
+  font-weight:800;
+  letter-spacing:.2px;
+  color:var(--text-3);
+  text-shadow:0 1px 0 rgba(255,255,255,.04);
+  text-align:center;
+}
+
+/* ===== Card base ===== */
+body#arquivados .card{
+  background:var(--card-bg);
+  color:var(--text-1);
+  border:1px solid var(--line-dark);
+  border-radius:12px;
+  box-shadow:var(--shadow-1);
+  transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+body#arquivados .card:hover{
+  transform:translateY(-1px);
+  box-shadow:var(--shadow-2);
+  border-color:#131313;
+}
+body#arquivados .table-card{ padding:16px }
+
+/* ===== Toolbar da tabela ===== */
+body#arquivados .table-toolbar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  margin-bottom:10px;
+}
+body#arquivados .table-toolbar .search{
+  display:flex; align-items:center; gap:8px;
+  background:#0b0b0b; border:1px solid #1a1a1a; border-radius:10px; padding:8px 10px;
+}
+body#arquivados .table-toolbar .search i{ color:#9ca3af }
+body#arquivados .table-toolbar .search input{
+  border:0; outline:0; background:transparent; color:#e5e7eb; width:220px;
+}
+
+/* ===== Tabela ===== */
+body#arquivados .table-responsive{
+  width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;
+}
+body#arquivados .tabela-arquivados{
+  width:100%;
+  border-collapse:separate; border-spacing:0;
+  font-size:.95rem; background:var(--card-bg);
+  border-radius:10px; overflow:hidden;
+  border:1px solid var(--line-dark);
+  color:var(--text-1);
+  box-shadow:var(--shadow-2);
+}
+body#arquivados .tabela-arquivados thead th{
+  position:sticky; top:0; z-index:1;
+  background:var(--card-bg); color:var(--text-1);
+  font-weight:800; text-align:left;
+  padding:12px; border-bottom:1px solid rgba(255,255,255,.12);
+  white-space:nowrap;
+}
+body#arquivados .tabela-arquivados tbody tr:nth-child(odd){ background:rgba(255,255,255,.03) }
+body#arquivados .tabela-arquivados tbody tr:hover{ background:#0d0d0d }
+body#arquivados .tabela-arquivados tbody td{
+  padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.12);
+  color:var(--text-2);
+}
+body#arquivados .th-acoes{ width:1%; white-space:nowrap }
+body#arquivados .table-actions{ display:flex; gap:8px; align-items:center }
+
+/* ===== Botões da tabela ===== */
+body#arquivados .table-btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  height:34px; min-width:34px; padding:0 10px; gap:6px;
+  border-radius:8px; border:1px solid #2a2a2a; cursor:pointer;
+  background:#1a1a1a; color:#fff;
+  transition:background .15s ease, transform .12s ease, box-shadow .15s ease, border-color .15s ease, opacity .15s ease;
+}
+body#arquivados .table-btn:hover{
+  transform:translateY(-1px);
+  background:#222;
+  border-color:#3a3a3a;
+  box-shadow:0 8px 18px rgba(0,0,0,.25);
+}
+body#arquivados .table-btn:active{ transform:translateY(0) scale(.98) }
+body#arquivados .table-btn:disabled{
+  opacity:.55; cursor:not-allowed; transform:none; box-shadow:none;
+}
+body#arquivados .table-btn i{ font-size:13px }
+
+/* Variantes */
+body#arquivados .table-btn--edit{
+  border-color:#6cb8ff; color:#bfe1ff; background:#141414;
+}
+body#arquivados .table-btn--edit:hover{
+  background:#1b1b1b; border-color:#8ac7ff;
+}
+body#arquivados .table-btn--del{
+  background:#ff2d2d; border-color:#ff9b9b; color:#fff;
+}
+body#arquivados .table-btn--del:hover{
+  background:#e01e1e; border-color:#ffc0c0;
+  box-shadow:0 10px 20px rgba(255,45,45,.28);
+}
+
+/* Badges */
+body#arquivados .badge{
+  display:inline-block; padding:4px 8px;
+  border-radius:999px; font-size:.75rem; font-weight:800;
+  border:1px solid rgba(255,255,255,.16);
+}
+body#arquivados .badge--ok{ background:rgba(34,197,94,.15); color:#86efac }
+body#arquivados .badge--warn{ background:rgba(245,158,11,.15); color:#fde68a }
+body#arquivados .badge--err{ background:rgba(239,68,68,.15); color:#fecaca }
+
+/* ===== Modal desta PÁGINA (escopado) ===== */
+body#arquivados .modal{
+  position:fixed; inset:0;
+  display:none; align-items:center; justify-content:center;
+  background:rgba(0,0,0,.55);
+  z-index:1100; padding:20px;
+  backdrop-filter:saturate(110%) blur(2px);
+}
+body#arquivados .modal.is-open{ display:flex }
+
+@keyframes modalIn{
+  from{ transform:translateY(6px) scale(.98); opacity:0 }
+  to{   transform:translateY(0)   scale(1);   opacity:1 }
+}
+
+body#arquivados .modal-content{
+  width:min(760px,95vw);
+  background:var(--card-bg); color:var(--text-1);
+  border-radius:14px; border:1px solid var(--line-dark);
+  box-shadow:var(--shadow-2); padding:18px 16px 16px;
+  position:relative; max-height:86vh; overflow-y:auto;
+  animation:modalIn .18s ease-out;
+}
+body#arquivados .modal-content h2{
+  margin:0 0 8px; font-size:1.25rem; font-weight:900; color:#fff;
+}
+body#arquivados .modal-content h3{
+  margin:12px 0 6px; font-size:1.05rem; font-weight:800; color:#e5e7eb;
+}
+body#arquivados .modal .close{
+  position:absolute; right:10px; top:10px; width:36px; height:36px;
+  display:grid; place-items:center; border-radius:10px; border:1px solid var(--line-white);
+  background:#111; color:#e5e7eb; cursor:pointer;
+  transition:transform .12s ease, background .15s ease, box-shadow .15s ease;
+}
+body#arquivados .modal .close:hover{
+  background:#1a1a1a;
+  transform:scale(1.05);
+  box-shadow:0 8px 18px rgba(0,0,0,.25);
+}
+body#arquivados .modal-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px }
+body#arquivados .modal-grid p{
+  margin:0; padding:8px 10px; border:1px dashed rgba(255,255,255,.35);
+  border-radius:10px; background:#0d0d0d; color:#e5e7eb;
+}
+body#arquivados .events-list{ margin:0; padding-left:18px }
+body#arquivados .events-list li{ margin:4px 0; color:#e5e7eb }
+
+/* ===== Responsivo ===== */
+@media (max-width:920px){
+  body#arquivados{ padding-top:86px }
+  body#arquivados .table-card{ padding:14px }
+  body#arquivados .modal-grid{ grid-template-columns:1fr }
+}
+@media (max-width:520px){
+  body#arquivados .tabela-arquivados thead th,
+  body#arquivados .tabela-arquivados tbody td{ padding:9px 10px }
+}
+
+/* ===== Garantia: header SEMPRE acima desta página ===== */
+/* (não altera o header global, só reforça nesta página) */
+body#arquivados #inicial.header-main{ z-index: 4000; }
+body#arquivados #inicial.header-main .user-dropdown{ z-index: 5000; }

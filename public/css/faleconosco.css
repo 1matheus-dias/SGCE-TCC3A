@@ -1,0 +1,204 @@
+/* ==========================================
+   FALE CONOSCO — mesmo estilo do bloco “de cima”
+   ========================================== */
+   @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&family=Playfair+Display:wght@600&display=swap');
+
+   :root{
+     --ink:#0f172a;
+     --muted:#6b7280;
+     --bg:#fff;          /* unificado */
+     --card:#fff;        /* unificado */
+     --line:#e5e7eb;
+     --ring:#111;
+     --accent:#111;      /* unificado */
+     --form-title-offset:48px;
+   
+     /* aliases de tipografia */
+     --sans:'Open Sans', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+     --serif:'Playfair Display', serif;
+   }
+   
+   /* base consistente + tipografia global (inclui header/footer) */
+   html, body{ height:100%; background:var(--bg); color:var(--ink); margin:0; padding:0; }
+   body{
+     font-family:var(--sans);
+     -webkit-font-smoothing:antialiased;
+     -moz-osx-font-smoothing:grayscale;
+     text-rendering:optimizeLegibility;
+   }
+   
+   /* garante que controles e elementos comuns herdem a fonte do body */
+   :where(button, input, textarea, select, optgroup, option){ font:inherit; }
+   :where(header, footer, nav, main, aside, section, article, span, p, li){ font-family:inherit; }
+   
+   article#falar{
+     max-width:1100px;
+     margin:24px auto 40px;
+     padding:0 16px;
+     color:var(--ink);
+   }
+   
+   /* título + subtítulo (métrica igual ao “CELEIRO”) */
+   article#falar .titulofale{
+     margin:0 0 6px;
+     font-family:var(--serif);
+     font-size:28px;
+     letter-spacing:.02em;
+     text-align:center;
+     position:relative;
+   }
+   article#falar .titulofale::after{
+     content:"";
+     display:block;
+     width:64px; height:3px;
+     margin:10px auto 0;
+     background:var(--ink); opacity:.12; border-radius:999px;
+   }
+   article#falar > .sub{
+     display:block; color:var(--muted);
+     margin:0 0 18px; text-align:center;
+   }
+   article#falar > .sub p{ margin:0; line-height:1.55; }
+   
+   /* ===== GRID PRINCIPAL ===== */
+   article#falar .falarconosco{
+     display:grid;
+     grid-template-columns: minmax(380px,1.05fr) minmax(320px,.95fr);
+     gap:28px;
+     align-items:stretch;
+   }
+   
+   /* ===== FORM ===== */
+   article#falar .comunicar h3{
+     margin:0 0 8px; font-weight:600; letter-spacing:.01em;
+   }
+   
+   /* card do formulário — mesmo raio/anel/sombra */
+   article#falar form.dados{
+     background:var(--card);
+     border:2px solid var(--ring);
+     border-radius:12px;
+     padding:16px;
+     box-shadow:0 8px 22px rgba(17,17,17,.06);
+   
+     display:grid;
+     grid-auto-rows:max-content;
+     gap:12px;
+     height:100%;
+   }
+   
+   /* campos */
+   article#falar form.dados input,
+   article#falar form.dados textarea{
+     width:100%;
+     margin:0;
+     font-size:15.5px;
+     padding:12px 14px;
+     border:2px solid var(--line);
+     border-radius:12px;
+     outline:0;
+     background:#fff;
+     color:var(--ink);
+     transition:border-color .15s ease, box-shadow .15s ease, transform .05s ease;
+   }
+   article#falar form.dados textarea{
+     resize:vertical; min-height:132px; line-height:1.5;
+   }
+   article#falar form.dados input:focus,
+   article#falar form.dados textarea:focus{
+     border-color:var(--ring);
+     box-shadow:0 0 0 3px rgba(17,17,17,.10);
+   }
+   
+   /* botão */
+   article#falar form.dados .botao{
+     width:auto; justify-self:flex-start; cursor:pointer;
+     background:var(--accent); color:#fff;
+     border:0; border-radius:12px;
+     padding:12px 18px; font-weight:600;
+     transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+   }
+   article#falar form.dados .botao:hover{
+     transform:translateY(-1px);
+     box-shadow:0 8px 20px rgba(17,17,17,.12);
+   }
+   article#falar form.dados .botao:active{ transform:translateY(0); opacity:.95; }
+   
+   /* ===== CARDS DE CONTATO ===== */
+   article#falar .numeros{
+     margin-top:var(--form-title-offset);
+     display:grid; align-content:start;
+     gap:14px; height:100%;
+   }
+   article#falar .numeros section{
+     display:flex; align-items:center; gap:14px;
+     background:var(--card);
+     border:2px solid var(--ring);       /* anel 2px */
+     border-radius:12px;                 /* raio 12px */
+     padding:16px;
+     box-shadow:0 8px 22px rgba(17,17,17,.06);
+     transition:transform .12s ease, box-shadow .12s ease;
+     min-height:92px;
+   }
+   article#falar .numeros section:hover{
+     transform:translateY(-1px);
+     box-shadow:0 12px 28px rgba(17,17,17,.10);
+   }
+   article#falar .numeros img{
+     width:52px; height:52px; object-fit:contain; flex:0 0 auto;
+     filter:grayscale(.05);
+   }
+   article#falar .numeros span{ display:flex; flex-direction:column; gap:2px; }
+   article#falar .numeros h3{ margin:0; font-size:15px; font-weight:700; letter-spacing:.02em; color:var(--ink); }
+   article#falar .numeros h2{ margin:2px 0 0; font-size:26px; line-height:1.2; }
+   article#falar .numeros p{ margin:2px 0 0; font-size:15px; color:var(--ink); }
+   
+   /* ===== RESPONSIVO ===== */
+   @media (max-width:992px){
+     article#falar .falarconosco{ grid-template-columns:1fr; gap:22px; }
+     article#falar .numeros section{ padding:14px; }
+     article#falar .numeros img{ width:48px; height:48px; }
+     article#falar .numeros{ margin-top:0; } /* alinha com form no mobile */
+   }
+   @media (max-width:480px){
+     article#falar .titulofale{ font-size:24px; }
+     article#falar > .sub{ margin-bottom:14px; }
+     article#falar form.dados{ padding:16px; }
+     article#falar form.dados input,
+     article#falar form.dados textarea{ font-size:15px; }
+     article#falar .numeros h2{ font-size:22px; }
+   }
+   
+   /* ===== FAIXA “FALE CONOSCO / REDES” — idêntica ===== */
+   span.infotudo{
+     background:#111; color:#fff; width:100%;
+     display:flex; justify-content:center; align-items:flex-start; flex-wrap:wrap;
+     gap:72px; padding:48px 16px; margin:0; box-sizing:border-box;
+   }
+   span.infotudo .informacoes, span.infotudo .redes{ background:transparent; flex:0 1 520px; }
+   span.infotudo .endereco, span.infotudo .redessociais{
+     max-width:520px; width:100%; text-align:center; color:#e5e7eb; margin:0; padding:0;
+   }
+   span.infotudo .fale, span.infotudo .redessociais h3{
+     color:#fff; margin:0 0 10px; font-weight:700; letter-spacing:.02em;
+     /* já herdam Open Sans do body */
+   }
+   span.infotudo .numero{
+     color:#fff; font-size:32px; line-height:1.1; margin:6px 0 14px; font-weight:600;
+   }
+   span.infotudo .info{ color:#cbd5e1; font-size:14px; line-height:1.5; margin:0; }
+   span.infotudo img.insta, span.infotudo img.face{
+     width:36px; height:36px; margin:6px 6px 0; display:inline-block; vertical-align:middle;
+     filter:invert(1) brightness(1.2); opacity:.95;
+   }
+   span.infotudo + footer#principio{ margin-top:0 !important; }
+   
+   @media (max-width:980px){
+     span.infotudo{ gap:28px; padding:36px 16px; }
+     span.infotudo .numero{ font-size:26px; }
+   }
+   @media (max-width:560px){
+     span.infotudo{ padding:28px 12px; }
+     span.infotudo .numero{ font-size:22px; }
+   }
+   

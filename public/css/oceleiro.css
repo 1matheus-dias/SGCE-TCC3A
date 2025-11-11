@@ -1,0 +1,175 @@
+/* ============================
+   O CELEIRO — mesmo estilo do bloco “de cima”
+   ============================ */
+
+   @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&family=Playfair+Display:wght@600&display=swap');
+
+   :root{
+     --ink:#0f172a;
+     --muted:#6b7280;
+     --bg:#fff;
+     --card:#fff;
+     --line:#e5e7eb;
+     --ring:#111;
+     --accent:#111;
+   }
+   
+   /* Base igual ao bloco de cima */
+   html, body{ height:100%; background:var(--bg); color:var(--ink); margin:0; padding:0; }
+   body{
+     -webkit-font-smoothing:antialiased;
+     -moz-osx-font-smoothing:grayscale;
+     display:flex; flex-direction:column; min-height:100vh;
+     font-family:'Open Sans', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+   }
+   img{ max-width:100%; height:auto; display:block; }
+   
+   /* Container padrão 1100px */
+   article#celeiro{
+     max-width:1100px;
+     margin:24px auto 20px;
+     padding:0 16px;
+     color:var(--ink);
+     box-sizing:border-box;
+     flex:1;
+   }
+   
+   /* Título/subtítulo (mesma métrica do hero) */
+   article#celeiro .celeirotitulo{
+     margin:0 0 6px;
+     font-family:'Playfair Display', serif;
+     font-size:28px;                  /* 28px como #hero h1 */
+     letter-spacing:.02em;
+     text-align:center;
+     position:relative;
+   }
+   article#celeiro .celeirotitulo::after{
+     content:"";
+     display:block;
+     width:64px; height:3px;
+     margin:10px auto 0;
+     background:var(--ink); opacity:.12; border-radius:999px;
+   }
+   article#celeiro > .sub{
+     display:block; text-align:center; color:var(--muted);
+     margin:0 0 18px;
+   }
+   article#celeiro > .sub p{ margin:0; line-height:1.55; }
+   
+   /* Grid do conteúdo (idêntica densidade de espaçamento) */
+   article#celeiro .totalhistoria{
+     display:grid;
+     grid-template-columns: clamp(360px, 48vw, 520px) 1fr;
+     gap:24px; align-items:start;
+   }
+   
+   /* Imagem com mesma “linguagem” de cards/borda/anel */
+   article#celeiro .donosceleiro{ width:100%; }
+   article#celeiro .imagemdonos{
+     width:100%; aspect-ratio:4 / 3;
+     object-fit:cover; display:block;
+     border-radius:12px;                     /* 12px como demais cartões */
+     border:2px solid var(--ring);           /* mesmo anel */
+     background:var(--card);
+     box-shadow:0 10px 24px rgba(17,17,17,.10);
+     transition:transform .15s ease, box-shadow .15s ease;
+   }
+   article#celeiro .imagemdonos:hover{
+     transform:translateY(-1px);
+     box-shadow:0 12px 28px rgba(17,17,17,.14);
+   }
+   
+   /* Texto em “card leve” com mesma borda/raio */
+   article#celeiro .txthistoria{
+     width:100%;
+     background:var(--card);
+     border:2px solid var(--ring);
+     border-radius:12px;
+     padding:16px;
+     box-shadow:0 8px 22px rgba(17,17,17,.06);
+   }
+   article#celeiro .historiadonos{
+     margin:0;
+     font-size:16.5px;
+     line-height:1.65;
+     text-align:justify;
+     text-justify:inter-word;
+     hyphens:auto;
+     overflow-wrap:break-word;
+   }
+   
+   /* Espaçador não usado */
+   article#celeiro .espaco{ display:none; }
+   
+   /* ===== Faixa “Fale Conosco / Redes” — mesma do primeiro bloco ===== */
+   span.infotudo{
+     background:#111; color:#fff; width:100%;
+     display:flex; justify-content:center; align-items:flex-start; flex-wrap:wrap;
+     gap:72px; padding:48px 16px; margin:0 !important; box-sizing:border-box;
+   }
+   span.infotudo .informacoes, span.infotudo .redes{ background:transparent; flex:0 1 520px; }
+   span.infotudo .endereco, span.infotudo .redessociais{
+     max-width:520px; width:100%; text-align:center; color:#e5e7eb; margin:0; padding:0;
+   }
+   span.infotudo .fale, span.infotudo .redessociais h3{
+     color:#fff; margin:0 0 10px; font-weight:700; letter-spacing:.02em;
+     font-family:'Open Sans', sans-serif;     /* unifica: só Open Sans/Playfair */
+   }
+   span.infotudo .numero{
+     color:#fff; font-size:32px; line-height:1.1; margin:6px 0 14px; font-weight:600;
+   }
+   span.infotudo .info{ color:#cbd5e1; font-size:14px; line-height:1.5; margin:0; }
+   span.infotudo img.insta, span.infotudo img.face{
+     width:36px; height:36px; margin:6px 6px 0; display:inline-block; vertical-align:middle;
+     filter:invert(1) brightness(1.2); opacity:.95;
+   }
+   span.infotudo + footer#principio{ margin-top:0 !important; }
+   
+   /* ---------- Responsivo (mesma lógica) ---------- */
+   @media (max-width:992px){
+     article#celeiro{ padding:0 14px; }
+     article#celeiro .totalhistoria{ grid-template-columns:1fr; gap:18px; }
+     article#celeiro .imagemdonos{ aspect-ratio:16 / 9; }
+     span.infotudo{ gap:28px; padding:36px 16px; }
+     span.infotudo .numero{ font-size:26px; }
+   }
+   @media (max-width:480px){
+     article#celeiro .celeirotitulo{ font-size:26px; }
+     article#celeiro > .sub{ margin-bottom:14px; }
+     article#celeiro .txthistoria{ padding:16px; }
+     article#celeiro .historiadonos{ font-size:15.5px; line-height:1.7; }
+     span.infotudo{ padding:28px 12px; }
+     span.infotudo .numero{ font-size:22px; }
+   }
+   
+
+   /* Texto em “card leve” com mesma borda/raio */
+article#celeiro .txthistoria{
+  width:100%;
+  background:var(--card);
+  border:2px solid var(--ring);
+  border-radius:12px;
+  padding:16px;
+  box-shadow:0 8px 22px rgba(17,17,17,.06);
+}
+
+/* ⬇️ troque este bloco pelo de baixo */
+article#celeiro .historiadonos{
+  margin:0;
+  font-size:16.5px;
+  line-height:1.65;
+  text-align:justify;
+
+  /* ajustes contra quebras feias */
+  hyphens:none;
+  -webkit-hyphens:none;
+  -ms-hyphens:none;
+
+  word-break:normal;         /* não quebra dentro das palavras */
+  overflow-wrap:break-word;  /* quebra só palavras MUITO longas */
+  white-space:normal;        /* garante fluxo padrão */
+
+  /* opcional: deixa a justificação mais agradável */
+  text-justify:auto;
+  text-rendering:optimizeLegibility;
+}

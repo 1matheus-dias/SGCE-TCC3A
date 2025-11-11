@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Celeiro Eventos</title>
+  <link rel="stylesheet" href="/css/formatar.css"/>
+  <link rel="stylesheet" href="/css/inicio.css"/>
+  <link rel="stylesheet" href="css/footer.css">
+  <link rel="icon" type="image/x-icon" href="/imagens/logo.png"/>
+  <link rel="icon" type="image/png" href="/imagens/favicon.ico"/>
+
+
+  <!-- CSS mínimo para o carrossel -->
+  <style>
+    .carousel{
+      position:relative; overflow:hidden; width:100%;
+      margin-top:12px;
+    }
+    .carousel .track{
+      display:flex; gap:16px; padding:0; margin:0;
+      list-style:none; transition:transform .35s ease;
+      will-change: transform;
+    }
+    .carousel .track > li{
+      flex: 0 0 calc(100% / var(--per, 1)); /* controlado via JS */
+    }
+    .slide-card{
+      width:100%; height:0; padding-bottom:62%; /* proporção ~16:10 */
+      position:relative; border-radius:12px; overflow:hidden;
+      background:#fff; border:2px solid #111; /* anel 2px como nos outros cards */
+      box-shadow:0 8px 22px rgba(17,17,17,.06);
+    }
+    .slide-card img{
+      position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+      display:block;
+    }
+    .carousel .nav{
+      position:absolute; top:50%; transform:translateY(-50%);
+      border:0; border-radius:999px; width:40px; height:40px; cursor:pointer;
+      background:#111; color:#fff; font-size:22px; line-height:40px; text-align:center;
+      opacity:.9; transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+      user-select:none;
+    }
+    .carousel .nav:hover{ transform:translateY(-50%) scale(1.05); box-shadow:0 8px 20px rgba(17,17,17,.12); opacity:1; }
+    .carousel .nav.prev{ left:8px; }
+    .carousel .nav.next{ right:8px; }
+
+    .dots{ display:flex; justify-content:center; align-items:center; gap:6px; margin-top:12px; }
+    .dots .dot{
+      width:8px; height:8px; border-radius:50%; border:0; background:#cbd5e1; cursor:pointer;
+      transition:transform .12s ease, background .12s ease;
+    }
+    .dots .dot.active{ background:#111; transform:scale(1.15); }
+    @media (max-width:720px){
+      .carousel .nav{ width:36px; height:36px; font-size:20px; line-height:36px; }
+      .slide-card{ padding-bottom:68%; }
+    }
+  </style>
+</head>
+
+<body id="principal">
+  <%- include('../partials/header_user') %>
+
+  <main>
+    <section id="hero">
+      <div class="hero-text container">
+        <h1>Bem-vindo ao Celeiro Eventos</h1>
+        <p>O espaço perfeito para tornar seus momentos inesquecíveis. Casamentos, festas, formaturas, confraternizações e muito mais.</p>
+        <a href="/oceleiro" class="btn-hero">Conheça nossa estrutura</a>
+      </div>
+    </section>
+
+    <section id="sobre">
+      <div class="container">
+        <h2>Sobre Nós</h2>
+        <p>O <strong>Celeiro Eventos</strong> é um espaço moderno e aconchegante, pensado para receber eventos de todos os estilos. Oferecemos estrutura completa, equipe qualificada e localização privilegiada para proporcionar a melhor experiência aos nossos clientes e convidados.</p>
+      </div>
+    </section>
+
+    <section id="galeria">
+      <div class="container">
+        <h2 class="galeria">GALERIA DE FOTOS</h2>
+        <span class="sub">
+          <p>Descubra o Celeiro de Eventos através de nossa galeria de fotos.<br>Veja nossa estrutura e momentos marcantes de eventos que já aconteceram.</p>
+        </span>
+
+        <div class="carousel" aria-label="Galeria de fotos">
+          <button class="nav prev" aria-label="Anterior">‹</button>
+          <ul class="track" id="galeriaFotos"></ul>
+          <button class="nav next" aria-label="Próximo">›</button>
+        </div>
+        <div class="dots" id="dots"></div>
+      </div>
+    </section>
+
+    <section id="estrutura">
+      <div class="container">
+        <h2>Nossa Estrutura</h2>
+        <ul>
+          <li>✔ Salão climatizado com capacidade para até 200 pessoas</li>
+          <li>✔ Espaço externo com jardim e área kids</li>
+          <li>✔ Estacionamento amplo e seguro</li>
+          <li>✔ Cozinha equipada para buffet</li>
+          <li>✔ Equipe de apoio especializada</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <%- include('../partials/contato_footer_user') %>
+  <%- include('../partials/footer_user') %>
+
+  <script>
+    // === dados ===
+    const fotos = [
+      { src: "/imagens/imgs/galeria/foto4.jpg", alt: "Salão principal do Celeiro Eventos" },
+      { src: "/imagens/imgs/galeria/foto9.jpg", alt: "Área externa iluminada" },
+      { src: "/imagens/imgs/galeria/foto6.jpg", alt: "Decoração para casamento" },
+      { src: "/imagens/imgs/galeria/foto3.jpg", alt: "Área verde e jardim" }
+    ];
+
+    // === refs ===
+    const track    = document.getElementById("galeriaFotos");
+    const dotsWrap = document.getElementById("dots");
+    const prev     = document.querySelector(".nav.prev");
+    const next     = document.querySelector(".nav.next");
+
+    // === estado ===
+    let index = 0;           // índice na lista com clones
+    let realIndex = 0;       // índice lógico (0..fotos.length-1)
+    let per = 1;             // slides por view
+    let isPointer = false;
+    let startX = 0;
+    let transitioning = false;
+
+    // === util ===
+    function slidesPerView(){
+      if (window.innerWidth >= 1024) return 3;
+      if (window.innerWidth >= 720)  return 2;
+      return 1;
+    }
+    function debounce(fn, ms){
+      let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); };
+    }
+
+    // === build dots ===
+    function buildDots(){
+      dotsWrap.innerHTML = '';
+      fotos.forEach((_, i) => {
+        const d = document.createElement("button");
+        d.className = "dot";
+        d.setAttribute("aria-label", "Ir para slide " + (i + 1));
+        d.addEventListener("click", () => goToReal(i));
+        dotsWrap.appendChild(d);
+      });
+    }
+
+    // === slides com clones ===
+    function buildSlides(){
+      per = slidesPerView();
+      // informa ao CSS a quantidade por view
+      track.style.setProperty('--per', per);
+
+      track.innerHTML = '';
+      // clones à esquerda (últimos per)
+      for (let i = fotos.length - per; i < fotos.length; i++){
+        track.appendChild(makeSlide(fotos[i % fotos.length], i % fotos.length, true));
+      }
+      // reais
+      for (let i = 0; i < fotos.length; i++){
+        track.appendChild(makeSlide(fotos[i], i, false));
+      }
+      // clones à direita (primeiros per)
+      for (let i = 0; i < per; i++){
+        track.appendChild(makeSlide(fotos[i], i, true));
+      }
+
+      index = per + realIndex;
+      withoutTransition(applyTransform);
+      updateDots();
+    }
+
+    function makeSlide(f, i, isClone){
+      const li = document.createElement("li");
+      const card = document.createElement("div");
+      const img = document.createElement("img");
+      card.className = "slide-card";
+      img.src = f.src;
+      img.alt = f.alt || "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      card.appendChild(img);
+      li.appendChild(card);
+      li.dataset.realIndex = i;
+      if (isClone) li.dataset.clone = "1";
+      return li;
+    }
+
+    // === transform/transition helpers ===
+    function applyTransform(){
+      const pct = (index * 100) / per;
+      track.style.transform = `translateX(-${pct}%)`;
+    }
+    function withTransition(fn){
+      track.style.transition = 'transform .35s ease';
+      fn();
+    }
+    function withoutTransition(fn){
+      const prevT = track.style.transition;
+      track.style.transition = 'none';
+      fn();
+      void track.offsetHeight; // reflow
+      track.style.transition = prevT || '';
+    }
+
+    function normalizeAfterTransition(){
+      const total = fotos.length;
+      if (index < per){
+        index += total;        // teleporta do clone esquerdo para o final real
+        withoutTransition(applyTransform);
+      } else if (index >= per + total){
+        index -= total;        // teleporta do clone direito para o início real
+        withoutTransition(applyTransform);
+      }
+      realIndex = (index - per + total) % total;
+      updateDots();
+    }
+
+    function updateDots(){
+      const dots = Array.from(dotsWrap.children);
+      dots.forEach(d => d.classList.remove('active'));
+      for (let k = 0; k < per; k++){
+        dots[(realIndex + k) % fotos.length]?.classList.add('active');
+      }
+    }
+
+    // === navegação ===
+    function go(step){
+      if (transitioning) return;
+      transitioning = true;
+      withTransition(() => { index += step; applyTransform(); });
+    }
+    function goToReal(i){
+      if (transitioning) return;
+      transitioning = true;
+      withTransition(() => { index = per + i; applyTransform(); });
+    }
+
+    // === eventos ===
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    track.addEventListener('transitionend', () => { normalizeAfterTransition(); transitioning = false; });
+    window.addEventListener('resize', debounce(() => {
+      const keep = realIndex;
+      realIndex = keep;
+      buildSlides();
+    }, 150));
+
+    // swipe
+    track.addEventListener('pointerdown', (e) => {
+      isPointer = true; startX = e.clientX; track.setPointerCapture(e.pointerId);
+    });
+    track.addEventListener('pointerup', (e) => {
+      if (!isPointer) return;
+      const dx = e.clientX - startX;
+      if (dx > 50) go(-1);
+      if (dx < -50) go(1);
+      isPointer = false;
+    });
+
+    // init
+    buildDots();
+    buildSlides();
+  </script>
+</body>
+</html>

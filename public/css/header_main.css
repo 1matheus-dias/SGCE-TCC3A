@@ -1,0 +1,229 @@
+/* ======= ESCOPADO PARA O HEADER ESPECÍFICO ======= */
+#inicial.header-main,
+#inicial.header-main * { all: unset; box-sizing: border-box; }
+
+/* ===== REDEFINIÇÃO E ESTILOS ===== */
+#inicial.header-main {
+  all: revert-layer;
+  position: fixed; top: 0; left: 0; right: 0; width: 100%;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0)) border-box,
+    linear-gradient(180deg, #000000, #000000) padding-box;
+  color: #fff; border-bottom: 1px solid #111;
+  z-index: 1000;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, 'Open Sans', Arial, sans-serif;
+}
+
+/* Container */
+#inicial.header-main .container { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+/* Header Bar */
+#inicial.header-main .header-bar {
+  display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "left center right";
+  align-items: center; gap: 16px; padding: 14px 0;
+}
+
+/* Logo */
+#inicial.header-main .brand { grid-area: left; display: flex; align-items: center; }
+#inicial.header-main img.celeiro { width: 60px; height: auto; display: block; }
+
+/* Menu Inline */
+#inicial.header-main .nav-inline {
+  grid-area: center; display: flex; justify-content: center; align-items: center; gap: 30px;
+  list-style: none; margin: 0; padding: 0;
+}
+#inicial.header-main .menu-link{
+  position: relative; display: inline-block; padding: 10px 0;
+  font-weight: 700; font-size: 15px; letter-spacing: .2px; text-decoration: none; color: #e7ecf6;
+  transition: color .15s ease, transform .12s ease;
+}
+#inicial.header-main .menu-link::after{
+  content:""; position:absolute; left:0; right:0; bottom:4px; height:2px;
+  background: linear-gradient(90deg, #5aa4ff, #7ad6b3);
+  transform: scaleX(0); transform-origin: center; transition: transform .18s ease;
+}
+#inicial.header-main .menu-link:hover{ color:#ffffff; transform: translateY(-1px); }
+#inicial.header-main .menu-link:hover::after{ transform: scaleX(1); }
+
+/* ===== PERFIL (avatar abre modal) ===== */
+#inicial.header-main .user-menu { grid-area: right; justify-self: end; position: relative; }
+#inicial.header-main .user-trigger{
+  display: grid; place-items: center; width: 52px; height: 52px;
+  background: #0d0d0e; border: 1px solid #ffffff2a; border-radius: 999px; cursor: pointer;
+  transition: transform .12s, box-shadow .12s, border-color .12s, filter .2s; overflow: hidden;
+  box-shadow: 0 0 0 0 rgba(100,149,237,0);
+}
+#inicial.header-main .user-trigger:hover{
+  transform: translateY(-1px);
+  border-color: #ffffff60;
+  box-shadow: 0 0 0 3px rgba(96,165,250,.2);
+  filter: brightness(1.03);
+}
+#inicial.header-main .user-trigger img.usuario{ width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+/* ===== HAMBURGUER (mobile) ===== */
+#inicial.header-main .hamburger{
+  display: none; width: 44px; height: 44px; border: 1px solid #ffffff40; border-radius: 10px;
+  align-items: center; justify-content: center; background: transparent; cursor: pointer;
+}
+#inicial.header-main .hamburger span{ width: 22px; height: 2px; background: #fff; border-radius: 2px; display: block; margin: 3px 0; }
+
+/* ===== MENU MOBILE ===== */
+#inicial.header-main .main-nav{ display: none; }
+#inicial.header-main .nav-list{
+  list-style: none; margin: 0; padding: 12px 0; display: flex; flex-direction: column; gap: 10px; background: #000; text-align: center;
+}
+
+/* ===== RESPONSIVO ===== */
+@media (max-width: 920px) {
+  #inicial.header-main .nav-inline { display: none; }
+  #inicial.header-main .hamburger { display: flex; }
+  #inicial.header-main .main-nav {
+    display: block; background: #000; border-top: 1px solid #222;
+    position: absolute; left: 0; right: 0; top: 100%; padding: 0;
+    max-height: 0; overflow: hidden; pointer-events: none; transition: max-height .25s ease;
+  }
+  #nav-toggle:checked ~ .main-nav { pointer-events: auto; max-height: 300px; padding: 10px 0; }
+}
+
+/* ===== Espaço do header fixo ===== */
+body { padding-top: 90px; }
+body.has-fixed-header { --header-height: 90px; padding-top: var(--header-height); }
+
+/* =========================================================
+   MODAL DO HEADER (hm-modal) – totalmente isolado ao #inicial
+   ========================================================= */
+
+/* Garante que [hidden] fique oculto mesmo após o reset forte */
+#inicial [hidden] { display: none !important; }
+
+/* Reset forte APENAS dentro do modal do header */
+#inicial .hm-modal,
+#inicial .hm-modal * {
+  all: revert;
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, 'Open Sans', Arial, sans-serif;
+}
+
+/* Exibição */
+#inicial .hm-modal[hidden] { display: none !important; }
+#inicial .hm-modal{
+  position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+#inicial .hm-modal__backdrop{
+  position: absolute; inset: 0;
+  background: radial-gradient(1200px 600px at 10% -10%, rgba(96,165,250,.10), transparent 60%),
+              radial-gradient(1000px 800px at 100% 10%, rgba(52,211,153,.08), transparent 60%),
+              rgba(0,0,0,.62);
+  backdrop-filter: saturate(115%) blur(2px);
+}
+
+#inicial .hm-modal__card{
+  position: relative; width: min(720px, 96vw); max-height: 90vh;
+  display: flex; flex-direction: column;
+  background:
+    linear-gradient(180deg, #ffffff, #f9fbff) padding-box;
+  color: #0f172a;
+  border: 1px solid #e6ebf2; border-radius: 16px;
+  box-shadow: 0 24px 54px rgba(0,0,0,.30);
+  overflow: hidden;
+}
+#inicial .hm-modal__header{
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px 16px; background: #f4f6fb; border-bottom: 1px solid #e5e9f2;
+}
+#inicial .hm-modal__title{ margin: 0; font-weight: 900; font-size: 1.05rem; letter-spacing: .2px; color:#0f172a; }
+#inicial .hm-modal__body{ padding: 16px; overflow: auto; line-height: 1.55; }
+#inicial .hm-modal__footer{
+  display: flex; gap: 10px; justify-content: flex-end;
+  padding: 12px 16px; background: #f7f9fb; border-top: 1px solid #e6e9f0;
+}
+
+/* Botões do modal */
+#inicial .hm-btn{
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 40px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid #cfd6e3; background: #fff; color: #0f172a; font-weight: 800; cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+#inicial .hm-btn:hover{ transform: translateY(-1px); filter:brightness(1.02); }
+#inicial .hm-btn:focus-visible{ outline: none; box-shadow: 0 0 0 3px rgba(11,77,140,.25); }
+
+#inicial .hm-btn--primary{
+  background: linear-gradient(180deg, rgba(11,77,140,.15), rgba(11,77,140,0)) padding-box,
+              linear-gradient(180deg, #1a2740, #0e1422) padding-box;
+  color: #fff; border-color: #3d5b86;
+}
+#inicial .hm-btn--ghost{ background: #fff; color: #0f172a; }
+#inicial .hm-btn--danger{
+  background: linear-gradient(180deg, #ef4444, #e11d48);
+  color: #fff; border-color: #f5b1b1;
+}
+
+/* Bloco de perfil no modal */
+#inicial .hm-profile{ display: grid; gap: 16px; }
+#inicial .hm-profile__top{ display: flex; align-items: center; gap: 16px; }
+#inicial .hm-profile__avatar{
+  width: 78px; height: 78px; border-radius: 50%; overflow: hidden;
+  border: 2px solid #e5e7eb; background: #f8fafc; flex: 0 0 auto;
+  box-shadow: 0 6px 14px rgba(0,0,0,.06);
+}
+#inicial .hm-profile__avatar img{ width: 100%; height: 100%; object-fit: cover; display: block; }
+#inicial .hm-profile__info{ display: flex; flex-direction: column; gap: 4px; }
+#inicial .hm-profile__hint{ font-size: .86rem; color: #64748b; }
+#inicial .hm-profile__name{ font-size: 1.06rem; font-weight: 900; color: #0f172a; }
+
+/* ===== Upload (botão + nome do arquivo) ===== */
+#inicial .hm-profile__upload{
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px;
+}
+#inicial .hm-profile__upload .hm-btn{ grid-column: 1; }
+#inicial .hm-profile__upload .hm-file-name{
+  grid-column: 2;
+  font-weight: 800; font-size: .9rem; color: #64748b;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#inicial .hm-profile__upload .hm-hint{ grid-column: 2; font-size: .82rem; color: #6b7280; }
+
+#inicial .hm-hint{ font-size: .82rem; color: #6b7280; }
+#inicial .hm-profile__logout{ margin-top: 6px; }
+
+/* ===== Fallback: estiliza o input nativo se ele aparecer ===== */
+#inicial input[type="file"]{ font-size: .9rem; color: #e7ecf6; }
+#inicial input[type="file"]::file-selector-button{
+  margin-right:12px; padding:9px 12px; border-radius:12px;
+  border:1px solid #3d5b86;
+  background:
+    linear-gradient(180deg, rgba(11,77,140,.15), rgba(11,77,140,0)) padding-box,
+    linear-gradient(180deg,#1a2740,#0e1422) padding-box;
+  color:#fff; font-weight:900; cursor:pointer;
+  transition:transform .12s ease, filter .12s ease, box-shadow .12s ease;
+  box-shadow:0 2px 0 rgba(0,0,0,.2) inset;
+}
+#inicial input[type="file"]::file-selector-button:hover{ transform:translateY(-1px); filter:brightness(1.06); }
+/* Safari/WebKit */
+#inicial input[type="file"]::-webkit-file-upload-button{
+  margin-right:12px; padding:9px 12px; border-radius:12px; border:1px solid #3d5b86;
+  background:
+    linear-gradient(180deg, rgba(11,77,140,.15), rgba(11,77,140,0)) padding-box,
+    linear-gradient(180deg,#1a2740,#0e1422) padding-box;
+  color:#fff; font-weight:900; cursor:pointer; box-shadow:0 2px 0 rgba(0,0,0,.2) inset;
+}
+#inicial input[type="file"]::-webkit-file-upload-button:hover{ transform:translateY(-1px); filter:brightness(1.06); }
+
+/* ===== Toast dentro do modal ===== */
+#inicial .hm-toast{
+  position: absolute; right: 14px; bottom: 14px;
+  background: #0f172a; color:#fff; border: 1px solid #2b3850;
+  border-radius: 10px; padding: 10px 14px; font-weight: 800;
+  box-shadow: 0 10px 24px rgba(0,0,0,.25);
+  opacity: 0; transform: translateY(8px); pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+#inicial .hm-toast.is-visible{ opacity: 1; transform: translateY(0); }
+
+/* Mobile */
+@media (max-width:560px){
+  #inicial .hm-modal__card{ width: 96vw; max-height: 94vh; border-radius: 12px; }
+  #inicial .hm-modal__footer{ flex-wrap: wrap; justify-content: center; }
+}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contratos</title>
+
+  <base href="/" />
+
+  <link rel="stylesheet" href="/css/header_main.css<%= typeof assetVersion !== 'undefined' ? ('?v='+assetVersion) : '' %>">
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.2/css/all.css">
+  <link rel="stylesheet" href="/css/contratos.css<%= typeof assetVersion !== 'undefined' ? ('?v='+assetVersion) : '' %>">
+  <link rel="icon" type="image/png" href="/imagens/favicon.ico"/>
+</head>
+<body id="contratos">
+  <%- include('../partials/header_main', { user }) %>
+
+  <main class="page-wrap">
+    <div class="container">
+      <header class="page-header">
+        <h2>Contratos Disponíveis para Download</h2>
+      </header>
+
+      <section class="cards-grid">
+        <!-- CARD: Contrato Social -->
+        <article class="card">
+          <h3>Contrato para Evento Social</h3>
+          <p>Baixe o contrato para eventos sociais, contendo todas as cláusulas e condições necessárias.</p>
+          <div class="card-actions">
+            <!-- Ajuste o href para o caminho real do seu PDF -->
+            <a class="btn btn--download" href="/CONTRATOsocial.pdf" download>
+              <i class="fas fa-download"></i> Baixar PDF
+            </a>
+          </div>
+        </article>
+
+        <!-- Exemplo: adicione mais cartões se quiser
+        <article class="card">
+          <h3>Contrato para Evento Corporativo</h3>
+          <p>Versão com cláusulas específicas para eventos corporativos.</p>
+          <div class="card-actions">
+            <a class="btn btn--download" href="/contratos/modelos/contrato-evento-corporativo.pdf" download>
+              <i class="fas fa-download"></i> Baixar PDF
+            </a>
+          </div>
+        </article>
+        -->
+      </section>
+    </div>
+  </main>
+
+  <%- include('../partials/footer_main') %>
+  <script src="/js/header_main.js<%= typeof assetVersion !== 'undefined' ? ('?v='+assetVersion) : '' %>" defer></script>
+</body>
+</html>

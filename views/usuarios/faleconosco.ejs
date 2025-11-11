@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Fale Conosco</title>
+  <link rel="stylesheet" href="/css/formatar.css"/>
+  <link rel="stylesheet" href="/css/faleconosco.css"/>
+  <link rel="icon" type="image/x-icon" href="/imagens/favicon.png"/>
+  <link rel="icon" type="image/png" href="/imagens/favicon.ico"/>
+
+  <style>
+    .fc-alert{max-width:520px;margin:10px auto 0;padding:10px 14px;border-radius:10px;border:2px solid #000;background:#fff;color:#111}
+    .fc-alert.ok{background:#ecfff2;border-color:#0b8c3f}
+    .fc-alert.err{background:#fff2f2;border-color:#b20000}
+  </style>
+</head>
+
+<body id="principal">
+  <%- include('../partials/header_user') %>
+
+  <article id="falar">
+    <h1 class="titulofale">FALE CONOSCO</h1>
+    <span class="sub">
+      <p>Entre em contato conosco para mais informações ou para contratar seu evento no Celeiro de Eventos. <br>Utilize os números e o e-mail disponíveis abaixo para esclarecer dúvidas ou agendar uma visita. <br>Estamos à disposição para ajudá-lo a tornar seu evento inesquecível!</p>
+    </span>
+
+    <% if (typeof sent !== 'undefined' && sent) { %>
+      <div class="fc-alert ok">Mensagem enviada com sucesso! Entraremos em contato.</div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="fc-alert err"><%= error %></div>
+    <% } %>
+
+    <div class="falarconosco">
+      <div class="comunicar">
+        <h3>Envie uma mensagem</h3>
+        <!-- Removi novalidate para o browser bloquear envio vazio -->
+        <form action="/faleconosco" method="POST" class="dados" autocomplete="on">
+          <input type="text" name="nome" maxlength="100" placeholder="Nome Completo" required>
+          <input type="tel" name="contato" maxlength="50" placeholder="Contato" required>
+          <input type="email" name="email" maxlength="120" placeholder="E-Mail" required>
+          <input class="assunto" type="text" name="assunto" maxlength="120" placeholder="Assunto" required>
+          <textarea name="mensagem" rows="5" placeholder="Mensagem" required></textarea>
+          <input class="botao" type="submit" value="Enviar">
+        </form>
+      </div>
+
+      <div class="numeros">
+        <section class="telefone">
+          <img class="fone" src="/imagens/imgs/telefone.png" alt="telefone" width="60" height="60">
+          <span class="fone1">
+            <h3>CONTATO</h3><h2>(48) 98818-1622</h2>
+          </span>
+        </section>
+        <section class="emailenviar">
+          <img class="email" src="/imagens/imgs/email.png" alt="email" width="45" height="45">
+          <span class="email1">
+            <h3>E-MAIL</h3> <p>celeirodeeventos@gmail.com</p>
+          </span>
+        </section>
+        <section class="locais">
+          <img class="local" src="/imagens/imgs/local.png" alt="local" width="45" height="45">
+          <span class="local1">
+            <h3>ENDEREÇO</h3> <p>RUA ERALDO PINHEIRO DE AZEVEDO <br>JANUÁRIA - SOMBRIO/SC</p>
+          </span>
+        </section>
+      </div>
+    </div>
+  </article>
+
+  <%- include('../partials/contato_footer_user') %>
+  <%- include('../partials/footer_user') %>
+
+  <!-- Substituí o mensagem.js por uma versão que NÃO bloqueia o submit nativo -->
+  <script src="/js/mensagem.js"></script>
+</body>
+</html>

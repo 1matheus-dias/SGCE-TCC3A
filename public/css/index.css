@@ -1,0 +1,242 @@
+@import url('https://fonts.googleapis.com/css?family=Open+Sans:300,400,700&display=swap');
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    background-color: #ecf0f1;
+}
+h1.tt1 {
+    text-align: center;
+    color: #ecf0f1;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 2rem;
+    margin: 0;
+    padding-top: 5px;
+}
+
+header#inicial {
+    background-color: #000000;
+    height: 120px;
+    border-radius: 3px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+}
+
+img.celeiro {
+    width: 95px;
+    margin-top: 15px;
+}
+
+nav.menu {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+nav.menu ol {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+}
+
+nav.menu li {
+    list-style: none;
+    padding: 5px;
+    margin-right: 20px;
+    border-radius: 10px;
+    font-size: 14pt;
+}
+
+@media (max-width: 768px) {
+    h1.tt1 {
+        font-size: 1.5rem;
+    }
+
+    header#inicial {
+        height: 100px;
+    }
+
+    img.celeiro {
+        width: 80px;
+    }
+}
+
+footer#principio {
+    height: 50px;
+    background-color: #000000;
+    text-align: center;
+    padding-top: 20px;
+    color: white;
+    border-radius: 1px;
+    
+}
+
+span.copyright a {
+    text-decoration: underline;
+    color: white;
+    font-family: 'Open Sans', sans-serif;
+}
+
+span.copyright h5 {
+    font-family: 'Open Sans', sans-serif;
+}
+
+.container {
+    padding-top: 6.1%;
+    padding-bottom: 6.5%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #fff;
+    font-family: 'Open Sans', sans-serif;
+}
+
+.content {
+    background-color: #fff;
+    border-radius: 15px;
+    width: 960px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+}
+
+.title {
+    font-size: 28px;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.title-primary {
+    color: #fff;
+}
+
+.title-second {
+    padding-bottom: 2%;
+    color: #fff;
+}
+
+.description {
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 30px;
+}
+
+.description-primary {
+    color: #fff;
+}
+
+.btn {
+    border-radius: 15px;
+    text-transform: uppercase;
+    color: #fff;
+    font-size: 10px;
+    padding: 10px 50px;
+    cursor: pointer;
+    font-weight: bold;
+    width: 190px;
+    align-self: center;
+    border: none;
+    margin-top: 1rem;
+}
+
+.btn-second {
+    color: #000;
+    background-color: #fff;
+    border: 1px solid #fff;
+    transition: background-color .5s;
+    font-family: 'Open Sans', sans-serif;
+}
+
+.btn-second:hover {
+    font-size: 10.5px;
+}
+.second-column {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: #000;
+    border-radius: 10px;
+    padding: 4%;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    width: 55%;
+}
+
+.form input {
+    height: 45px;
+    width: 100%;
+    border: none;
+    background-color: #ecf0f1;
+    border-radius: 5px;
+    
+}
+
+input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0px 1000px #ecf0f1 inset !important;
+    -webkit-text-fill-color: #000 !important;
+}
+
+.label-input {
+    background-color: #ecf0f1;
+    display: flex;
+    align-items: center;
+    margin: 8px;
+    border-radius: 5px;
+    color: #000;
+}
+
+.icon-modify {
+    color: #000;
+    padding: 0 5px;
+}
+
+.password {
+    color: #fff;
+    font-size: 14px;
+    margin: 15px 0;
+    text-align: center;
+}
+
+.password::first-letter {
+    text-transform: capitalize;
+}
+
+@media screen and (max-width: 1040px) {
+    .content {
+        width: 100%;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .first-column,
+    .second-column {
+        width: 100%;
+    }
+
+    .form {
+        width: 90%;
+    }
+}
+
+@media screen and (max-width: 740px) {
+    .form {
+        width: 50%;
+    }
+}
+
+@media screen and (max-width: 425px) {
+    .form {
+        width: 100%;
+    }
+}

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cadastro de Fornecedores</title>
+
+  <link rel="stylesheet" href="/css/header_main.css?v=<%= assetVersion %>">
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.2/css/all.css">
+  <link rel="stylesheet" href="/css/fornecedores.css?v=<%= assetVersion %>">
+  <link rel="icon" type="image/png" href="/imagens/favicon.ico"/>
+
+</head>
+
+<body id="fornecedores">
+  <!-- ⬇️ Passa { user } para o header exibir avatar/nome -->
+  <%- include('../partials/header_main', { user }) %>
+
+  <main class="page-wrap">
+    <div class="container">
+      <header class="page-header">
+        <h2>Formulário de Cadastro de Fornecedores</h2>
+      </header>
+
+      <section class="card form-card">
+        <form id="supplier-form" class="grid-form" novalidate>
+          <div class="form-group">
+            <label for="nomeServico">Nome do Serviço <span class="req">*</span></label>
+            <input type="text" id="nomeServico" name="nomeServico" required maxlength="100" placeholder="Ex.: Buffet, Sonorização, Decoração…" />
+            <small class="help">Nome do serviço prestado.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="empresa">Empresa <span class="req">*</span></label>
+            <input type="text" id="empresa" name="empresa" required maxlength="100" placeholder="Razão social / Fantasia" />
+          </div>
+
+          <div class="form-group">
+            <label for="numeroContato">Número de Contato <span class="req">*</span></label>
+            <input
+              type="text"
+              id="numeroContato"
+              name="numeroContato"
+              required
+              maxlength="15"
+              inputmode="numeric"
+              oninput="formatPhone(this)"
+              onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+              placeholder="(00) 00000-0000"
+            />
+            <small class="help">Somente números (10–11 dígitos).</small>
+          </div>
+
+          <div class="form-group">
+            <label for="dataServico">Data do Serviço <span class="req">*</span></label>
+            <input type="date" id="dataServico" name="dataServico" required placeholder="dd/mm/aaaa" />
+          </div>
+
+          <div class="form-group">
+            <label for="cnpj">CNPJ <span class="req">*</span></label>
+            <input
+              type="text"
+              id="cnpj"
+              name="cnpj"
+              required
+              maxlength="18"
+              oninput="formatCNPJInput(this)"
+              onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+              placeholder="00.000.000/0000-00"
+            />
+            <small class="help">Somente números (14 dígitos).</small>
+          </div>
+
+          <div class="form-group">
+            <label for="observacoes">Observações</label>
+            <input type="text" id="observacoes" name="observacoes" maxlength="255" placeholder="Notas adicionais…" />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary" id="submit-btn">
+              <i class="fas fa-save" aria-hidden="true"></i>
+              Cadastrar
+            </button>
+            <button type="button" class="btn" id="cancel-supplier-edit" style="display:none">Cancelar edição</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card table-card">
+        <div class="table-toolbar">
+          <div class="search search--pill">
+            <i class="fas fa-search"></i>
+            <input id="table-search" type="text" placeholder="Pesquisar fornecedores..." />
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table id="suppliers-table" class="tabela-fornecedores">
+            <thead>
+              <tr>
+                <th>Nome do Serviço</th>
+                <th>Empresa</th>
+                <th>CNPJ</th>
+                <th>Número de Contato</th>
+                <th>Data do Serviço</th>
+                <th>Observações</th>
+                <th class="th-acoes">Ações</th>
+              </tr>
+            </thead>
+            <tbody><!-- linhas via JS --></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="supplier-modal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="supplier-modal-title">
+    <div class="modal-content" role="document">
+      <button id="close-supplier-details" class="close" aria-label="Fechar">
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <h2 id="supplier-modal-title">Detalhes do Fornecedor</h2>
+      <div class="modal-grid">
+        <p><strong>Nome do Serviço:</strong> <span id="detail-nomeServico"></span></p>
+        <p><strong>Empresa:</strong> <span id="detail-empresa"></span></p>
+        <p><strong>CNPJ:</strong> <span id="detail-cnpj"></span></p>
+        <p><strong>Número de Contato:</strong> <span id="detail-numeroContato"></span></p>
+        <p><strong>Data do Serviço:</strong> <span id="detail-dataServico"></span></p>
+        <p><strong>Observações:</strong> <span id="detail-observacoes"></span></p>
+      </div>
+    </div>
+  </div>
+
+  <%- include('../partials/footer_main') %>
+
+  <script src="/js/header_main.js?v=<%= assetVersion %>" defer></script>
+  <script src="/js/fornecedores.js?v=<%= assetVersion %>"></script>
+</body>
+</html>

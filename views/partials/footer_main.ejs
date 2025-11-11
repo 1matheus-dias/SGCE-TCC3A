@@ -1,0 +1,70 @@
+<footer class="footer-bar" role="contentinfo" aria-label="Atalhos administrativos">
+  <% const cur = (typeof req !== 'undefined' && req.originalUrl) ? req.originalUrl : (typeof window !== 'undefined' ? window.location.pathname : ''); %>
+
+  <a href="/admin/agenda" class="<%= cur && cur.startsWith('/admin/agenda') ? 'is-active' : '' %>" aria-label="Agenda">
+    <img src="/imagens/home.png" alt="Agenda">
+  </a>
+
+  <a href="/admin/mensagens" class="<%= cur.startsWith('/admin/mensagens') ? 'is-active' : '' %>" aria-label="Mensagens">
+    <img src="/imagens/notif.png" alt="Mensagens">
+    <% if (typeof unreadCount !== 'undefined' && unreadCount > 0) { %>
+      <span class="badge"><%= unreadCount %></span>
+    <% } %>
+  </a>
+
+  <!-- Substituído: Admin Galeria -->
+  <a href="/admin/galeria" class="<%= (cur.startsWith('/admin/galeria') || cur.startsWith('/admin/galeria')) ? 'is-active' : '' %>" aria-label="Admin Galeria">
+    <img src="/imagens/galeria.png" alt="Admin Galeria">
+  </a>
+</footer>
+
+<style>
+:root{ --footer-h:56px; }
+body{ padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom)); }
+.footer-bar{
+  position: fixed; left: 0; right: 0; bottom: 0; background: #000;
+  display: flex; align-items: center; gap: 0;
+  min-height: var(--footer-h);
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  z-index: 1000; border-top: 1px solid rgba(255,255,255,.08);
+}
+.footer-bar a{
+  flex: 1 1 0; display: flex; justify-content: center; align-items: center;
+  min-width: 0; position: relative; outline-offset: 4px;
+}
+.footer-bar img{
+  width: clamp(22px, 3.6vw, 28px); height: auto;
+  filter: brightness(0) invert(1); opacity: .9; transition: opacity .2s, transform .2s;
+}
+.footer-bar a:hover img, .footer-bar a:active img, .footer-bar a.is-active img{
+  opacity: 1; transform: translateY(-1px);
+}
+.footer-bar .badge{
+  position:absolute; top:6px; right:26%;
+  min-width:18px; height:18px; padding:0 6px;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:#e53935; color:#fff; font-size:.72rem; font-weight:800;
+  border-radius:999px; border:2px solid #000;
+}
+@media (min-width: 1280px){
+  .footer-bar{
+    padding-left: max(16px, calc((100vw - 1100px)/2));
+    padding-right: max(16px, calc((100vw - 1100px)/2));
+  }
+}
+.footer-bar a:focus-visible{ outline: 2px dashed #0b4d8c; }
+</style>
+
+<script>
+/* Marca o link ativo no cliente caso o template não use EJS */
+(function(){
+  try{
+    var cur = window.location.pathname || '';
+    document.querySelectorAll('.footer-bar a').forEach(function(a){
+      var href = a.getAttribute('href') || '';
+      if (!href || href === '#') return;
+      if (cur.startsWith(href)) a.classList.add('is-active');
+    });
+  }catch(e){}
+})();
+</script>

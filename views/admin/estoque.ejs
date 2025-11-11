@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Controle de Estoque</title>
+
+  <link rel="stylesheet" href="/css/header_main.css">
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.2/css/all.css">
+  <link rel="stylesheet" href="/css/estoque.css">
+  <link rel="icon" type="image/png" href="/imagens/favicon.ico"/>
+
+</head>
+<body id="estoque">
+  <%- include('../partials/header_main', { user }) %>
+
+  <main class="page-wrap">
+    <div class="container">
+      <header class="page-header">
+        <h2>Formulário de Controle de Estoque</h2>
+      </header>
+
+      <!-- CARD: formulário -->
+      <section class="card form-card">
+        <form id="stock-form" class="grid-form" novalidate>
+          <div class="form-group">
+            <label for="item">Item <span class="req">*</span></label>
+            <select id="item" name="item" required>
+              <option value="" disabled selected>Selecione</option>
+              <option value="Cadeiras">Cadeiras</option>
+              <option value="Mesas">Mesas</option>
+              <option value="Talheres">Talheres</option>
+              <option value="Espetos">Espetos</option>
+              <option value="Copos">Copos</option>
+              <option value="Pratos">Pratos</option>
+              <option value="Bolas">Bolas</option>
+              <option value="Coletes">Coletes</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="quantidade">Quantidade <span class="req">*</span></label>
+            <input type="number" id="quantidade" name="quantidade" min="0" required />
+          </div>
+
+          <div class="form-group">
+            <label for="data">Data <span class="req">*</span></label>
+            <input type="date" id="data" name="data" required />
+          </div>
+
+          <div class="form-group">
+            <label for="tipoMovimentacao">Tipo de Movimentação <span class="req">*</span></label>
+            <select id="tipoMovimentacao" name="tipoMovimentacao" required>
+              <option value="" disabled selected>Selecione</option>
+              <option value="Compra">Compra</option>
+              <option value="Perda">Perda</option>
+              <option value="Atualização">Atualização</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="descricao">Descrição (opcional)</label>
+            <input type="text" id="descricao" name="descricao" maxlength="255" placeholder="Notas adicionais…" />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="submit-btn" class="btn btn--primary">
+              <i class="fas fa-save" aria-hidden="true"></i> Cadastrar
+            </button>
+            <button type="button" id="cancel-edit-btn" class="btn" style="display:none;margin-left:8px;">
+              Cancelar edição
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- CARD: tabela -->
+      <section class="card table-card">
+        <div class="table-toolbar">
+          <!-- busca estilo pill grande -->
+          <div class="search search--pill search--lg">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input id="table-search" type="text" placeholder="Pesquisar itens..." aria-label="Pesquisar itens" />
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table id="stock-table" class="tabela-estoque">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Quantidade</th>
+                <th>Data</th>
+                <th>Tipo</th>
+                <th>Descrição</th>
+                <th class="th-acoes">Ações</th>
+              </tr>
+            </thead>
+            <tbody><!-- linhas via JS --></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal de detalhes -->
+  <div id="item-modal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="item-modal-title" style="display:none">
+    <div class="modal-content" role="document">
+      <button id="close-item-details" class="close" aria-label="Fechar">
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <h2 id="item-modal-title">Detalhes do Item</h2>
+      <div class="modal-grid">
+        <p><strong>Item:</strong> <span id="detail-item"></span></p>
+        <p><strong>Quantidade:</strong> <span id="detail-quantidade"></span></p>
+        <p><strong>Data:</strong> <span id="detail-data"></span></p>
+        <p><strong>Tipo:</strong> <span id="detail-tipoMovimentacao"></span></p>
+        <p><strong>Descrição:</strong> <span id="detail-descricao"></span></p>
+      </div>
+    </div>
+  </div>
+
+  <%- include('../partials/footer_main') %>
+
+  <script src="/js/header_main.js" defer></script>
+  <script src="/js/estoque.js"></script>
+</body>
+</html>

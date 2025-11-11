@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mensagens - Fale Conosco</title>
+  <link rel="stylesheet" href="/css/formatar.css">
+  <link rel="icon" type="image/png" href="/imagens/favicon.ico"/>
+
+  <style>
+    :root{
+      --bg-page:#f4f6fb;
+      --bg-accent-1:rgba(96,165,250,.10);
+      --bg-accent-2:rgba(52,211,153,.08);
+
+      --card:#0b0b0c;
+      --card-2:#101114;
+
+      --ink:#ffffff;
+      --ink-2:#cfd3da;
+      --ink-3:#0f172a;
+
+      --line:#222;
+      --shadow-1:0 10px 26px rgba(0,0,0,.18);
+      --shadow-2:0 18px 40px rgba(0,0,0,.28);
+
+      --accent:#0b4d8c;
+      --accent-ring:0 0 0 3px rgba(11,77,140,.25);
+      --danger:#ef4444;
+
+      --muted:#a2a8b3;
+      --radius:14px;
+
+      /* tamanhos compactos p/ coluna Ações */
+      --actions-w: 168px;
+      --btn-h: 34px;
+      --btn-fs: .84rem;
+    }
+
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Open Sans',Arial,sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, var(--bg-accent-1), transparent 60%),
+        radial-gradient(1000px 800px at 100% 10%, var(--bg-accent-2), transparent 60%),
+        var(--bg-page);
+      color:var(--ink);
+    }
+
+    .container{max-width:1400px;margin:24px auto 96px;padding:0 16px}
+
+    .card{
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0)) border-box,
+        linear-gradient(180deg, var(--card), var(--card-2)) padding-box;
+      color:var(--ink);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--shadow-1);
+      backdrop-filter:saturate(115%) blur(2px);
+      transition:transform .15s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .card:hover{ transform:translateY(-1px); box-shadow:var(--shadow-2); border-color:#2a2a2a; }
+    .card h2{margin:0 0 14px; font-size:clamp(18px,2.2vw,22px); font-weight:900; color:#fff}
+
+    /* ===== Toolbar ===== */
+    .toolbar{
+      display:grid;
+      grid-template-columns: 1fr auto;
+      gap:12px;
+      align-items:center;
+      padding:8px 0 16px;
+      border-bottom:1px solid rgba(255,255,255,.14);
+      margin-bottom:12px;
+    }
+    .tb-left{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .tb-right{display:flex; gap:10px; align-items:center; justify-content:flex-end; flex-wrap:wrap}
+    .input, .select{
+      background:#0f1012; color:#eaeef5; border:1.5px solid rgba(255,255,255,.25);
+      border-radius:12px; height:40px; padding:0 12px; outline:none;
+      transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    .input{min-width:260px;width:min(520px,40vw);flex:1}
+    .select{min-width:160px}
+    .input::placeholder{color:#aab1bc}
+    .input:hover, .select:hover{ background:#111317 }
+    .input:focus, .select:focus{ border-color:#d1d5db; box-shadow:var(--accent-ring) }
+
+    .tb-right span{
+      display:inline-flex;align-items:center;gap:8px;
+      height:32px;padding:0 10px;border-radius:999px;
+      background:#0f1012;border:1px solid rgba(255,255,255,.18);color:#e7eaf1;font-weight:800;font-size:.86rem;
+    }
+
+    /* ===== tabela ===== */
+    .table-wrap{overflow:auto; border-radius:12px;}
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      background:#0b0c0f;color:#fff;border-radius:12px;overflow:hidden;
+      table-layout:fixed; /* sem scroll lateral */
+    }
+    thead th{
+      position:sticky; top:0; background:#0b0c0f; z-index:1;
+      text-align:left; font-weight:900; font-size:.86rem; letter-spacing:.2px;
+      border-bottom:1px solid rgba(255,255,255,.16); padding:8px 10px;
+    }
+    thead th, tbody td{overflow-wrap:anywhere; word-break:break-word}
+
+    tbody td{
+      padding:8px 10px; vertical-align:top; border-bottom:1px solid rgba(255,255,255,.10);
+      font-size:.93rem; color:#e9edf4;
+    }
+    tbody tr:nth-child(odd){ background:rgba(255,255,255,.03) }
+    tbody tr:hover{ background:#111317 }
+
+    .nowrap{white-space:nowrap}
+    .muted{opacity:.85;color:#cfd3da}
+    .col-id{width:52px}
+    .col-msg{min-width:240px; max-width:560px}
+
+    .msg-clip{
+      display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+      overflow:hidden; text-overflow:ellipsis; white-space:normal; line-height:1.45;
+    }
+    .fullmsg{display:none}
+
+    .status{
+      display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.25);font-weight:900;font-size:.78rem;letter-spacing:.2px;
+    }
+    .ok{background:linear-gradient(180deg, rgba(11,77,140,.25), rgba(11,77,140,.12));border-color:rgba(11,77,140,.55)}
+    .pend{background:linear-gradient(180deg, rgba(201,42,42,.28), rgba(201,42,42,.12));border-color:rgba(201,42,42,.55)}
+
+    /* ===== Ações ===== */
+    td.actions{ width: var(--actions-w); }
+    .actions{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      align-items:stretch;
+      max-width:var(--actions-w);
+    }
+    .actions > button,
+    .actions > form{ width:100% }
+
+    .actions .btn{
+      box-sizing:border-box;
+      display:flex; align-items:center; justify-content:center;
+      width:100%;
+      height:var(--btn-h);
+      padding:0 8px;
+      font-size:var(--btn-fs);
+      line-height:1.1;
+      text-align:center;
+
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.2);
+      cursor:pointer;
+      font-weight:900;
+      background:#17191d;
+      color:#f3f6fb;
+      transition:transform .12s ease, box-shadow .12s ease, filter .12s ease, border-color .12s ease;
+      box-shadow:0 2px 0 rgba(0,0,0,.25) inset;
+
+      white-space:normal;
+      word-break:break-word;
+      hyphens:auto;
+    }
+    .actions .btn:hover{ transform:translateY(-1px); filter:brightness(1.05); box-shadow:0 10px 18px rgba(0,0,0,.24) }
+
+    .actions .btn.view{ background:#1a1d22; }
+    .actions .btn.toggle{ background:#0f4a88; border-color:#346aa5 }
+    .actions .btn.toggle:hover{ filter:brightness(1.08) }
+
+    /* —— NOVO: estilo “danger” pro Excluir (tabela + modal) —— */
+    .btn.del,
+    .btn--danger,
+    #btn-delete{
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0)) border-box,
+        linear-gradient(180deg, #f43f5e, #b91c1c) padding-box;
+      color:#fff;
+      border:1px solid #f6b7b7;
+      border-radius:12px;
+      padding:9px 12px;
+      font-weight:900;
+      box-shadow:
+        0 2px 0 rgba(0,0,0,.2) inset,
+        0 12px 22px rgba(244,63,94,.22);
+      transition:transform .12s ease, filter .12s ease, box-shadow .15s ease, border-color .15s ease;
+    }
+    .btn.del:hover,
+    .btn--danger:hover,
+    #btn-delete:hover{
+      filter:brightness(1.06);
+      transform:translateY(-1px);
+    }
+    .btn.del:active,
+    .btn--danger:active,
+    #btn-delete:active{
+      transform:translateY(0) scale(.98);
+    }
+    .btn.del:focus-visible,
+    #btn-delete:focus-visible{
+      outline:0;
+      box-shadow:0 0 0 3px rgba(239,68,68,.28);
+    }
+
+    /* ajustes progressivos p/ ações */
+    @media (max-width: 1360px){
+      :root{ --actions-w: 160px; --btn-h: 32px; --btn-fs:.82rem }
+    }
+    @media (max-width: 1240px){
+      :root{ --actions-w: 150px; --btn-h: 30px; --btn-fs:.80rem }
+    }
+
+    /* ===== Modal ===== */
+    .modal-overlay{ position:fixed; inset:0; background:rgba(0,0,0,.6); display:none;
+      align-items:center; justify-content:center; z-index:1100; padding:20px; backdrop-filter:saturate(115%) blur(2px) }
+    .modal-overlay.is-open{ display:flex }
+    .modal-card{ width:min(900px,96vw); background:#fff; color:#101114; border-radius:16px;
+      border:1px solid #dfe3ea; box-shadow:0 24px 54px rgba(0,0,0,.35); overflow:hidden; display:flex; flex-direction:column; max-height:90vh }
+    .modal-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #e6e9f0;background:#f7f9fb}
+    .modal-title{font-weight:900; font-size:1.05rem}
+    .modal-close{border:1px solid #cfd6e3;border-radius:10px;background:#fff;padding:8px 12px;line-height:1;cursor:pointer;font-weight:800}
+    .modal-close:hover{background:#f2f5fb}
+    .modal-body{padding:16px;overflow:auto}
+    .modal-footer{display:flex;gap:10px;justify-content:space-between;padding:12px 16px;border-top:1px solid #e6e9f0;background:#f7f9fb}
+
+    .view-grid{display:grid;grid-template-columns:1fr 1fr; gap:12px}
+    .view-grid .field{border:1px solid #e2e7f0;border-radius:12px;padding:10px;background:#fff}
+    .field .label{font-weight:800;font-size:.86rem;opacity:.85;margin-bottom:6px;color:#1f2937}
+    .field .value{font-size:1rem;line-height:1.5;word-break:break-word;color:#0f172a}
+    .view-grid .field.span-2{grid-column:span 2}
+
+    .mf-left{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .btn-ghost{ background:#fff;color:#0f172a;border:1px solid #cfd6e3;border-radius:12px;padding:9px 12px;font-weight:900;cursor:pointer;
+      transition:transform .12s ease, box-shadow .12s ease, background .12s ease }
+    .btn-ghost:hover{transform:translateY(-1px);background:#f6f9ff;box-shadow:0 8px 16px rgba(0,0,0,.08)}
+    .btn-accent{ background:linear-gradient(180deg, rgba(11,77,140,.15), rgba(11,77,140,.0)) padding-box,
+                 linear-gradient(180deg,#1a2740,#0e1422) padding-box; color:#fff;border:1px solid #3d5b86;border-radius:12px;
+                 padding:9px 12px;font-weight:900;cursor:pointer; box-shadow:0 2px 0 rgba(0,0,0,.2) inset }
+    .btn-accent:hover{filter:brightness(1.07);transform:translateY(-1px)}
+
+    /* ===== Responsivo -> cards ===== */
+    @media (max-width: 760px){
+      .col-msg{max-width:unset}
+      table{display:block;border:0;background:transparent}
+      thead{display:none}
+      tbody{display:grid; gap:12px}
+      tbody tr{
+        display:grid; grid-template-columns: 1fr; gap:6px;
+        background:#0b0c0f; border:1px solid rgba(255,255,255,.14); border-radius:12px; overflow:hidden; padding:10px 10px 6px;
+      }
+      tbody td{
+        display:grid; grid-template-columns: 130px 1fr; align-items:start; gap:10px; border:0; padding:6px 8px;
+      }
+      tbody td::before{
+        content: attr(data-label); color:#cfd3da; font-weight:800; font-size:.86rem; opacity:.9;
+      }
+      td.actions{ width:auto }
+      .actions{ max-width:none }
+      .nowrap{white-space:normal}
+    }
+
+    @media (max-width: 560px){
+      .modal-card{width:96vw;max-height:94vh;border-radius:12px}
+      .view-grid{grid-template-columns:1fr}
+      .view-grid .field.span-2{grid-column:span 1}
+    }
+  </style>
+</head>
+<body>
+  <%- include('../partials/header_main', { user }) %>
+
+  <div class="container">
+    <div class="card">
+      <h2>Mensagens recebidas</h2>
+
+      <div class="toolbar">
+        <div class="tb-left">
+          <input id="tb-search" class="input" type="text" placeholder="Pesquisar por nome, e-mail, assunto..." />
+          <select id="tb-filter" class="select" title="Filtro">
+            <option value="all">Todas</option>
+            <option value="unread">Não lidas</option>
+            <option value="read">Lidas</option>
+          </select>
+        </div>
+        <div class="tb-right">
+          <span id="count-total">Total: <%= (mensagens && mensagens.length) ? mensagens.length : 0 %></span>
+          <span id="count-unread">Não lidas: <!-- via JS --></span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="msg-table">
+          <thead>
+            <tr>
+              <th class="col-id">#</th>
+              <th>Nome</th>
+              <th>Contato</th>
+              <th>E-mail</th>
+              <th>Assunto</th>
+              <th class="col-msg">Mensagem</th>
+              <th>Status</th>
+              <th class="nowrap">Recebida em</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+          <% if (!mensagens || mensagens.length === 0) { %>
+            <tr><td colspan="9" class="muted" style="padding:14px">Nenhuma mensagem até o momento.</td></tr>
+          <% } else { mensagens.forEach(m => { %>
+            <tr data-id="<%= m.id %>" data-lida="<%= m.lida ? 1 : 0 %>">
+              <td class="col-id" data-label="#"> <%= m.id %> </td>
+              <td class="col-nome" data-label="Nome"> <%= m.nome %> </td>
+              <td class="col-contato" data-label="Contato"> <%= m.contato %> </td>
+              <td class="col-email" data-label="E-mail"> <%= m.email %> </td>
+              <td class="col-assunto" data-label="Assunto"> <%= m.assunto %> </td>
+              <td class="col-msg" data-label="Mensagem">
+                <div class="msg-clip"><%= m.mensagem %></div>
+                <div class="fullmsg"><%= m.mensagem %></div>
+              </td>
+              <td class="col-status" data-label="Status">
+                <span class="status <%= m.lida ? 'ok' : 'pend' %>"><%= m.lida ? 'Lida' : 'Não lida' %></span>
+              </td>
+              <td class="nowrap col-data" data-label="Recebida em"> <%= new Date(m.criado_em).toLocaleString('pt-BR') %> </td>
+              <td class="actions" data-label="Ações">
+                <button type="button" class="btn view" data-act="view">Ver</button>
+                <form method="post" action="/admin/mensagens/<%= m.id %>/toggle" class="form-toggle">
+                  <button class="btn toggle" type="submit"><%= m.lida ? 'Marcar como não lida' : 'Marcar como lida' %></button>
+                </form>
+                <form method="post" action="/admin/mensagens/<%= m.id %>/delete" class="form-del">
+                  <button class="btn del" type="submit" onclick="return confirm('Tem certeza que deseja excluir?')">Excluir</button>
+                </form>
+              </td>
+            </tr>
+          <% }) } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="msg-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="msg-modal-title">
+      <div class="modal-header">
+        <h3 id="msg-modal-title" class="modal-title">Mensagem</h3>
+        <button type="button" class="modal-close" data-close>Fechar</button>
+      </div>
+      <div class="modal-body">
+        <div class="view-grid">
+          <div class="field"><div class="label">Nome</div><div class="value" id="v-nome">—</div></div>
+          <div class="field"><div class="label">Contato</div><div class="value" id="v-contato">—</div></div>
+          <div class="field"><div class="label">E-mail</div><div class="value" id="v-email">—</div></div>
+          <div class="field"><div class="label">Assunto</div><div class="value" id="v-assunto">—</div></div>
+          <div class="field"><div class="label">Status</div><div class="value" id="v-status">—</div></div>
+          <div class="field"><div class="label">Recebida em</div><div class="value" id="v-data">—</div></div>
+          <div class="field span-2"><div class="label">Mensagem</div><div class="value" id="v-mensagem" style="white-space:pre-wrap">—</div></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="mf-left">
+          <a id="btn-mailto" class="btn-ghost" href="#" target="_blank" rel="noopener">Responder por e-mail</a>
+          <button id="btn-copy" class="btn-ghost" type="button">Copiar mensagem</button>
+        </div>
+        <div class="mf-right">
+          <button id="btn-toggle" class="btn-accent" type="button">Marcar como lida</button>
+          <button id="btn-delete" class="btn del" type="button">Excluir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%- include('../partials/footer_main') %>
+
+  <script>
+  (function(){
+    const table = document.getElementById('msg-table');
+    const search = document.getElementById('tb-search');
+    const filter = document.getElementById('tb-filter');
+    const countTotal = document.getElementById('count-total');
+    const countUnread = document.getElementById('count-unread');
+
+    const modal = document.getElementById('msg-modal');
+    const btnClose = modal.querySelector('[data-close]');
+    const vNome = document.getElementById('v-nome');
+    const vContato = document.getElementById('v-contato');
+    const vEmail = document.getElementById('v-email');
+    const vAssunto = document.getElementById('v-assunto');
+    const vStatus = document.getElementById('v-status');
+    const vData = document.getElementById('v-data');
+    const vMensagem = document.getElementById('v-mensagem');
+    const btnMailto = document.getElementById('btn-mailto');
+    const btnCopy = document.getElementById('btn-copy');
+    const btnToggle = document.getElementById('btn-toggle');
+    const btnDelete = document.getElementById('btn-delete');
+
+    let currentRow = null;
+
+    function updateCounters(){
+      const rows = [...table.tBodies[0].rows].filter(r => r.querySelector('.form-del'));
+      const unread = rows.filter(r => r.getAttribute('data-lida') === '0').length;
+      countUnread.textContent = 'Não lidas: ' + unread;
+      countTotal.textContent = 'Total: ' + rows.length;
+    }
+
+    function applyFilters(){
+      const q = (search.value || '').toLowerCase();
+      const f = filter.value; // all | unread | read
+      const rows = table.tBodies[0].rows;
+
+      for (const r of rows) {
+        if (!r.querySelector('.form-del')) continue;
+        const lida = r.getAttribute('data-lida') === '1';
+        const txt = (r.innerText || r.textContent || '').toLowerCase();
+        let ok = true;
+        if (q && !txt.includes(q)) ok = false;
+        if (f === 'unread' && lida) ok = false;
+        if (f === 'read' && !lida) ok = false;
+        r.style.display = ok ? '' : 'none';
+      }
+    }
+
+    search.addEventListener('input', applyFilters);
+    filter.addEventListener('change', applyFilters);
+
+    // abrir modal
+    table.addEventListener('click', function(e){
+      const btn = e.target.closest('button[data-act="view"]');
+      if (!btn) return;
+      const row = btn.closest('tr');
+      if (!row) return;
+      currentRow = row;
+
+      const nome = row.querySelector('.col-nome')?.textContent?.trim() || '';
+      const contato = row.querySelector('.col-contato')?.textContent?.trim() || '';
+      const email = row.querySelector('.col-email')?.textContent?.trim() || '';
+      const assunto = row.querySelector('.col-assunto')?.textContent?.trim() || '';
+      const statusEl = row.querySelector('.col-status .status');
+      const data = row.querySelector('.col-data')?.textContent?.trim() || '';
+      const mensagem = row.querySelector('.fullmsg')?.textContent || row.querySelector('.col-msg')?.textContent || '';
+
+      vNome.textContent = nome || '—';
+      vContato.textContent = contato || '—';
+      vEmail.textContent = email || '—';
+      vAssunto.textContent = assunto || '—';
+      vStatus.textContent = statusEl ? statusEl.textContent.trim() : '—';
+      vData.textContent = data || '—';
+      vMensagem.textContent = (mensagem || '').trim() || '—';
+
+      btnMailto.href = email ? ('mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent('Re: ' + assunto)) : '#';
+      btnToggle.textContent = (row.getAttribute('data-lida') === '1') ? 'Marcar como não lida' : 'Marcar como lida';
+
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+    });
+
+    function closeModal(){
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      currentRow = null;
+    }
+
+    btnClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', function(e){ if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeModal(); });
+
+    // Ações do modal -> disparam os forms da linha
+    btnToggle.addEventListener('click', function(){
+      if (!currentRow) return;
+      const form = currentRow.querySelector('.form-toggle');
+      if (form) form.requestSubmit();
+    });
+
+    btnDelete.addEventListener('click', function(){
+      if (!currentRow) return;
+      if (!confirm('Tem certeza que deseja excluir esta mensagem?')) return;
+      const form = currentRow.querySelector('.form-del');
+      if (form) form.requestSubmit();
+    });
+
+    btnCopy.addEventListener('click', function(){
+      const t = vMensagem.textContent || '';
+      if (!navigator.clipboard) {
+        const ta = document.createElement('textarea');
+        ta.value = t; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch(e){}
+        document.body.removeChild(ta);
+      } else {
+        navigator.clipboard.writeText(t).catch(()=>{});
+      }
+      btnCopy.textContent = 'Copiado!';
+      setTimeout(()=> btnCopy.textContent = 'Copiar mensagem', 1200);
+    });
+
+    updateCounters();
+    applyFilters();
+  })();
+  </script>
+</body>
+</html>

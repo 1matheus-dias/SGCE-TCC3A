@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Galeria de Fotos</title>
+  <link rel="stylesheet" type="text/css" href="/css/formatar.css"/>
+  <link rel="stylesheet" href="/css/galeria.css">
+  <link rel="icon" type="image/x-icon" href="/imagens/.png"/>
+  <link rel="icon" type="image/png" href="/imagens/favicon.ico"/>
+
+</head>
+<body id="principal">
+  <%- include('../partials/header_user') %>
+
+  <article>
+    <h1 class="galeria">GALERIA DE FOTOS</h1>
+    <span class="sub">
+      <p>Descubra o Celeiro de Eventos através de nossa galeria de fotos. <br>Veja nossa estrutura e momentos marcantes de eventos que já aconteceram.</p>
+    </span>
+    <section class="galeria">
+      <nav>
+        <ul class="fotos" id="galeriaFotos"></ul>
+      </nav>
+    </section>
+  </article>
+
+  <%- include('../partials/contato_footer_user') %>
+  <%- include('../partials/footer_user') %>
+
+  <script src="/js/galeria.js" defer></script>
+</body>
+</html>

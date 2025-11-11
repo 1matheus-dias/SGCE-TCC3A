@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin • Galeria</title>
+
+  <link rel="stylesheet" href="/css/header_main.css">
+  <link rel="stylesheet" href="/css/admgaleria.css">
+  <link rel="icon" type="image/png" href="/imagens/favicon.ico"/>
+
+</head>
+
+<body id="admgaleria">
+  <%- include('../partials/header_main') %>
+
+  <main class="page-wrap">
+    <div class="container">
+      <header class="page-header">
+        <h2>Galeria de Fotos (Admin)</h2>
+      </header>
+
+      <!-- Barra de ações -->
+      <section class="card admin-bar" aria-label="Barra de ações da galeria">
+        <div class="admin-actions">
+          <form id="uploadForm">
+            <input type="file" id="fotoInput" name="foto" accept=".jpg,.jpeg,.png,.webp" required />
+            <button class="btn btn-primary" type="submit">Fazer upload</button>
+          </form>
+          <button id="recarregar" class="btn btn-sec" type="button">Recarregar</button>
+        </div>
+        <div id="msg" class="msg" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- Grade de fotos -->
+      <section class="card gallery-card">
+        <nav aria-label="Lista de fotos da galeria">
+          <ul class="fotos" id="galeriaAdmin"></ul>
+        </nav>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL DE VISUALIZAÇÃO -->
+  <div id="galeria-modal" class="gmodal" aria-hidden="true">
+    <div class="gmodal-card" role="dialog" aria-modal="true" aria-labelledby="gmodal-title">
+      <button class="gmodal-close" type="button" aria-label="Fechar (Esc)">&times;</button>
+      <div class="gmodal-body">
+        <img id="gmodal-img" src="" alt="" />
+      </div>
+      <div class="gmodal-footer">
+        <span id="gmodal-name" class="gmodal-name">—</span>
+        <a id="gmodal-open" class="btn btn-sec" href="#" target="_blank" rel="noopener">Abrir em nova aba</a>
+      </div>
+    </div>
+  </div>
+
+  <%- include('../partials/footer_main') %>
+
+  <script src="/js/header_main.js" defer></script>
+  <script src="/js/admingaleria.js" defer></script>
+</body>
+</html>

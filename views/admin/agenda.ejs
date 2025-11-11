@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Celeiro de Eventos</title>
+  <link rel="stylesheet" href="/css/agenda.css?v=<%= assetVersion %>">
+  <link rel="icon" href="/imagens/favicon.ico" type="image/x-icon">
+  <style>
+    /* Ajustes visuais para a modal de resultados da pesquisa (pode ficar aqui mesmo) */
+    .sres-group{padding:10px 0;border-top:2px solid #000}
+    .sres-group:first-child{border-top:none}
+    .sres-title{font-weight:800;margin:0 0 8px}
+    .sres-list .day-item{margin-bottom:10px}
+  </style>
+</head>
+<body id="agenda">
+  <%- include('../partials/header_main', { user, assetVersion }) %>
+
+  <div class="container">
+    <div class="content" style="width:100%;">
+
+      <!-- BARRA DE BUSCA -->
+      <div class="search-bar">
+        <select id="search-filter" title="Filtrar por">
+          <option value="all" selected>Todos os campos</option>
+          <option value="cliente">Cliente</option>
+          <option value="nome">Nome do evento</option>
+        </select>
+
+        <input type="text" placeholder="Pesquise eventos..." id="search-input">
+        <button onclick="searchEvents()" title="Pesquisar">
+          <img src="/imagens/pesquisar.png" alt="pesquisar" width="20" height="14">
+        </button>
+
+        <button type="button" class="btn-primary btn-new-on-search" onclick="openEventModal()" title="Novo evento">+ Novo Evento</button>
+      </div>
+
+      <div id="search-hint" class="search-hint" hidden></div>
+      <div id="search-results" class="search-results" hidden></div>
+
+      <!-- CALENDÁRIO -->
+      <div class="calendar">
+        <div class="calendar-header">
+          <button onclick="changeMonth(-1)" title="Mês anterior">&#9664;</button>
+          <h2 id="month-year"></h2>
+          <div style="display:flex; gap:8px; align-items:center">
+            <button onclick="changeMonth(1)" title="Próximo mês">&#9654;</button>
+          </div>
+        </div>
+        <table id="calendar-table"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: criar/editar -->
+  <div id="event-modal-overlay" class="modal-overlay">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+      <div class="modal-header">
+        <h3 id="event-modal-title" class="modal-title">Novo Evento</h3>
+        <button type="button" class="modal-close" onclick="closeEventModal()" aria-label="Fechar">✕</button>
+      </div>
+
+      <form id="event-form">
+        <div class="modal-body">
+          <div class="modal-grid">
+
+            <!-- CLIENTE: SELECT -->
+            <div class="col-6">
+              <label for="ev-cliente-id">Cliente *</label>
+              <select id="ev-cliente-id" name="cliente_id" class="modal-select" required>
+                <option value="">Selecione…</option>
+                <!-- opções via JS -->
+              </select>
+            </div>
+
+            <div class="col-6">
+              <label for="ev-qtd">Qtd. Pessoas *</label>
+              <input id="ev-qtd" name="qtdPessoas" class="modal-input" type="number" min="1" required />
+            </div>
+
+            <div class="col-12">
+              <label for="ev-nome">Nome do Evento *</label>
+              <input id="ev-nome" name="nomeEvento" class="modal-input" required />
+            </div>
+
+            <div class="col-4">
+              <label for="ev-data">Data do Evento *</label>
+              <input id="ev-data" name="dataEvento" class="modal-input" type="date" required />
+            </div>
+
+            <div class="col-4">
+              <label for="ev-inicio">Horário Início *</label>
+              <input id="ev-inicio" name="horarioInicio" class="modal-input" type="time" required />
+            </div>
+
+            <div class="col-4">
+              <label for="ev-fim">Horário Fim *</label>
+              <input id="ev-fim" name="horarioFim" class="modal-input" type="time" required />
+            </div>
+
+            <div class="col-3">
+              <label for="ev-tipo">Tipo de Evento</label>
+              <select id="ev-tipo" name="tipo" class="modal-select">
+                <option value="" selected>Não informado</option>
+                <option value="esportivo">Esportivo</option>
+                <option value="social">Social</option>
+                <option value="corporativo">Corporativo</option>
+                <option value="religioso">Religioso</option>
+                <option value="show">Show</option>
+                <option value="outros">Outros</option>
+              </select>
+            </div>
+
+            <div class="col-3">
+              <label for="ev-servicos">Serviços</label>
+              <input id="ev-servicos" name="servicos" class="modal-input" placeholder="Buffet; Iluminação; Segurança..." />
+            </div>
+
+            <div class="col-3">
+              <label for="ev-preco">Preço (R$) *</label>
+              <input id="ev-preco" name="preco" class="modal-input" type="number" min="0" step="0.01" required />
+            </div>
+
+            <div class="col-3">
+              <label for="ev-forma">Forma de Pagamento</label>
+              <select id="ev-forma" name="formaPagamento" class="modal-select">
+                <option value="" selected>Selecionar…</option>
+                <option>PIX</option>
+                <option>Dinheiro</option>
+                <option>Cartão</option>
+                <option>Boleto</option>
+                <option>Transferência</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label for="ev-observacao">Observação</label>
+              <textarea id="ev-observacao" name="observacao" class="modal-textarea" rows="3"></textarea>
+            </div>
+
+            <div class="col-12 form-check">
+              <input id="ev-arquivado" name="arquivado" type="checkbox" />
+              <label for="ev-arquivado">Arquivar</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" onclick="closeEventModal()">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: lista do dia -->
+  <div id="day-modal-overlay" class="modal-overlay">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="day-modal-title">
+      <div class="modal-header">
+        <h3 id="day-modal-title" class="modal-title">Eventos do dia</h3>
+        <button type="button" class="modal-close" onclick="closeDayModal()" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="day-list" class="day-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-new-same-day" type="button" class="btn-primary">+ Novo nesse dia</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: visualizar (somente leitura) -->
+  <div id="view-modal-overlay" class="modal-overlay">
+    <div class="modal-card view-card" role="dialog" aria-modal="true" aria-labelledby="view-modal-title">
+      <div class="modal-header">
+        <h3 id="view-modal-title" class="modal-title">Detalhes do Evento</h3>
+        <button type="button" class="modal-close" onclick="closeViewModal()" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="view-hero">
+          <div class="vh-title-wrap">
+            <!-- brand com logo + título -->
+            <div class="vh-brand">
+              <div class="vh-title" id="view-title">—</div>
+            </div>
+
+            <!-- só o badge de tipo (sem “Arquivado”) -->
+            <div class="vh-badges">
+              <span class="badge" id="view-tipo">Tipo: —</span>
+            </div>
+          </div>
+          <div class="vh-meta">
+            <div class="vh-date" id="view-date">—</div>
+            <div class="vh-time" id="view-time">—</div>
+          </div>
+        </div>
+
+        <div class="view-grid">
+          <div class="view-section">
+            <div class="field">
+              <div class="label">Cliente</div>
+              <div class="value" id="view-cliente">—</div>
+            </div>
+
+            <!-- CORRIGIDO: este bloco estava sem a class="field" -->
+            <div class="field">
+              <div class="label">Qtd. Pessoas</div>
+              <div class="value" id="view-qtd">—</div>
+            </div>
+
+            <div class="field">
+              <div class="label">Forma de Pagamento</div>
+              <div class="value" id="view-forma">—</div>
+            </div>
+
+            <div class="field">
+              <div class="label">Serviços</div>
+              <div class="value" id="view-servicos">—</div>
+            </div>
+          </div>
+
+          <div class="view-section">
+            <div class="card-highlight">
+              <div class="ch-label">Preço</div>
+              <div class="ch-value" id="view-preco">R$ 0,00</div>
+            </div>
+
+            <div class="note">
+              <div class="note-title">Observações</div>
+              <div class="note-body" id="view-observacao">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" onclick="closeViewModal()">Fechar</button>
+        <button type="button" class="btn-primary" onclick="exportViewToPDF()">Baixar PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: resultados da pesquisa -->
+  <div id="search-modal-overlay" class="modal-overlay">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
+      <div class="modal-header">
+        <h3 id="search-modal-title" class="modal-title">Resultados da pesquisa</h3>
+        <button type="button" class="modal-close" onclick="closeSearchModal()" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="search-groups"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- dados vindos do servidor (fallback seguro) -->
+  <% const __eventos  = (typeof eventos  !== 'undefined' ? eventos  : []); %>
+  <% const __clientes = (typeof clientes !== 'undefined' ? clientes : []); %>
+  <script id="eventos-json" type="application/json"><%- JSON.stringify(__eventos) %></script>
+  <script id="clientes-json" type="application/json"><%- JSON.stringify(__clientes) %></script>
+
+  <%- include('../partials/footer_main') %>
+
+  <script>
+  (function(){
+    const CREATE_URL = '/admin/agenda/eventos';
+    const UPDATE_URL = id => `/admin/agenda/eventos/${id}?_method=PUT`;
+    const DELETE_URL = id => `/admin/agenda/eventos/${id}?_method=DELETE`;
+    const LIVE_URL   = '/admin/agenda/eventos.json';
+    const LOGO_URL   = '/imagens/logo.png'; // logo usada no PDF
+
+    let viewDate = new Date(); viewDate.setDate(1);
+    const eventosServidor = JSON.parse(document.getElementById('eventos-json').textContent || '[]');
+    const clientesData = JSON.parse(document.getElementById('clientes-json').textContent || '[]');
+
+    let eventos = normalizeEventos(eventosServidor);
+    let searchQuery = "";
+    let searchMatches = [];
+    let searchMode = 'all';
+
+    const monthYearEl = document.getElementById('month-year');
+    const table = document.getElementById('calendar-table');
+    const searchInput = document.getElementById('search-input');
+    const searchFilterEl = document.getElementById('search-filter');
+
+    const hintEl = document.getElementById('search-hint');
+    const resultsEl = document.getElementById('search-results');
+
+    const overlay = document.getElementById('event-modal-overlay');
+    const form    = document.getElementById('event-form');
+    const titleEl = document.getElementById('event-modal-title');
+
+    const dayOverlay = document.getElementById('day-modal-overlay');
+    const dayListEl  = document.getElementById('day-list');
+    const btnNewSameDay = document.getElementById('btn-new-same-day');
+
+    const viewOverlay  = document.getElementById('view-modal-overlay');
+    const vTitle       = document.getElementById('view-title');
+    const vTipo        = document.getElementById('view-tipo');
+    const vDate        = document.getElementById('view-date');
+    const vTime        = document.getElementById('view-time');
+    const vCliente     = document.getElementById('view-cliente');
+    const vQtd         = document.getElementById('view-qtd');
+    const vForma       = document.getElementById('view-forma');
+    const vServicos    = document.getElementById('view-servicos');
+    const vPreco       = document.getElementById('view-preco');
+    const vObs         = document.getElementById('view-observacao');
+
+    const searchOverlay = document.getElementById('search-modal-overlay');
+    const searchGroupsEl = document.getElementById('search-groups');
+    const searchTitleEl = document.getElementById('search-modal-title');
+
+    // ====== helpers ======
+    function pad(n){ return String(n).padStart(2,'0'); }
+    function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+    function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])); }
+    function extractTipo(servicosStr){
+      if(!servicosStr) return '';
+      const m = /(?:^|;)\s*tipo\s*=\s*([a-zá-ú]+)/i.exec(servicosStr);
+      return m ? m[1].toLowerCase() : '';
+    }
+    function normalizeEventos(arr){
+      if(!Array.isArray(arr)) return [];
+      return arr.map(e => ({
+        id: e.id,
+        cliente_id: e.cliente_id || e.clienteId || null,
+        cliente: e.cliente || e.clienteNome || '',
+        qtdPessoas: Number(e.qtdPessoas || e.qtdpessoas || 0),
+        nomeEvento: e.nomeEvento || e.nomeevento || '',
+        dataEvento: (e.dataEvento || e.dataevento || '').slice(0,10),
+        horarioInicio: (e.horarioInicio || e.horarioinicio || '').slice(0,5),
+        horarioFim: (e.horarioFim || e.horariofim || '').slice(0,5),
+        servicos: e.servicos || '',
+        preco: e.preco !== undefined ? String(e.preco) : '',
+        formaPagamento: e.formaPagamento || e.formapagamento || '',
+        observacao: e.observacao || '',
+        arquivado: !!e.arquivado
+      }));
+    }
+    function formatDateBr(dateStr){
+      const [y,m,d] = (dateStr||'').split('-');
+      if(!y||!m||!d) return '—';
+      return `${d}/${m}/${y}`;
+    }
+    function formatBRDateLong(dateStr){
+      if(!dateStr) return '—';
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('pt-BR', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+    }
+    function formatBRL(value){
+      const n = Number(String(value).replace(',', '.'));
+      if (isNaN(n)) return 'R$ 0,00';
+      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(n);
+    }
+    // Remove "tipo=..." do texto e retorna apenas os serviços (ex.: "buffet")
+    function cleanServicos(servicosStr){
+      if(!servicosStr) return '';
+      const parts = String(servicosStr)
+        .split(/[;,]/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .filter(s => !/^tipo\s*[:=]/i.test(s));
+      return parts.join('; ');
+    }
+
+    const TYPE_CLASS = {
+      esportivo: 'chip--esportivo',
+      social: 'chip--social',
+      corporativo: 'chip--corporativo',
+      religioso: 'chip--religioso',
+      show: 'chip--show',
+      outros: 'chip--outros'
+    };
+
+    // ====== CLIENTE <select> ======
+    const selCliente = document.getElementById('ev-cliente-id');
+    function nomeCliente(c) {
+      return (c.nome || c.nomeCliente || c.razao_social || c.razaoSocial || c.name || '');
+    }
+    if (selCliente && Array.isArray(clientesData)) {
+      selCliente.innerHTML =
+        '<option value="">Selecione…</option>' +
+        clientesData.map(c => {
+          const id = c.id ?? c.cliente_id ?? c.clienteId ?? '';
+          const nome = nomeCliente(c);
+          return `<option value="${id}">${escapeHtml(nome || '(sem nome)')}</option>`;
+        }).join('');
+    }
+
+    // ====== filtro da busca ======
+    if (searchFilterEl) {
+      searchFilterEl.addEventListener('change', ()=>{
+        searchMode = searchFilterEl.value || 'all';
+      });
+    }
+
+    function matchesSearch(e, q, mode){
+      if(!q) return true;
+      q = q.toLowerCase();
+      if (mode === 'cliente') return String(e.cliente || '').toLowerCase().includes(q);
+      if (mode === 'nome')    return String(e.nomeEvento || '').toLowerCase().includes(q);
+      return [e.cliente, e.nomeEvento, e.servicos, e.formaPagamento, e.observacao]
+        .filter(Boolean).some(s => String(s).toLowerCase().includes(q));
+    }
+
+    function computeSearchMatches(q){
+      if(!q) return [];
+      return eventos
+        .filter(e => !e.arquivado && matchesSearch(e, q, searchMode))
+        .sort((a,b) => (a.dataEvento + ' ' + (a.horarioInicio||'')).localeCompare(b.dataEvento + ' ' + (b.horarioInicio||'')));
+    }
+
+    function renderSearchHint(){
+      hintEl.hidden = true;
+      hintEl.textContent = '';
+      resultsEl.hidden = true;
+      resultsEl.innerHTML = '';
+    }
+
+    function monthKey(dateStr){
+      const d = new Date(dateStr + 'T00:00:00');
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+    }
+    function monthLabelFromKey(key){
+      const [y,m] = key.split('-').map(n=>parseInt(n,10));
+      return new Date(y, m-1, 1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+    }
+
+    function openSearchModal(){
+      const q = searchQuery;
+      const total = searchMatches.length;
+
+      closeDayModal();
+      closeEventModal();
+      closeViewModal();
+
+      searchTitleEl.textContent = total
+        ? `Resultados para “${q}” — ${total} ${total===1?'resultado':'resultados'}`
+        : `Resultados para “${q}”`;
+
+      if(!q){
+        searchGroupsEl.innerHTML = '<div class="sr-empty">Digite algo para pesquisar.</div>';
+        searchOverlay.classList.add('is-open');
+        return;
+      }
+      if(total === 0){
+        searchGroupsEl.innerHTML = '<div class="sr-empty">Nenhum evento encontrado.</div>';
+        searchOverlay.classList.add('is-open');
+        return;
+      }
+
+      const groups = {};
+      for(const ev of searchMatches){
+        const k = monthKey(ev.dataEvento);
+        (groups[k] ||= []).push(ev);
+      }
+
+      let html = '';
+      Object.keys(groups).sort().forEach(k => {
+        const arr = groups[k];
+        html += `<section class="sres-group">
+          <div class="sres-title">${monthLabelFromKey(k)} (${arr.length})</div>
+          <div class="sres-list">`;
+        html += arr.map(ev => {
+          const tipo = extractTipo(ev.servicos);
+          const cls  = TYPE_CLASS[tipo] || 'chip--outros';
+          const hora = (ev.horarioInicio ? ev.horarioInicio : '') + (ev.horarioFim ? '–' + ev.horarioFim : '');
+          return `
+            <div class="day-item">
+              <div class="day-item-info">
+                <span class="chip ${cls}">${hora ? hora + ' · ' : ''}${escapeHtml(ev.nomeEvento || ev.cliente || '')}</span>
+                <div class="day-item-sub">
+                  ${formatDateBr(ev.dataEvento)} · ${escapeHtml(ev.cliente || '—')} · ${formatBRL(ev.preco)}
+                </div>
+              </div>
+              <div class="day-item-actions">
+                <button type="button" class="btn-ghost" data-act="view" data-id="${ev.id}">Ver</button>
+                <button type="button" class="btn-primary" data-act="go" data-date="${ev.dataEvento}">Ir ao dia</button>
+              </div>
+            </div>`;
+        }).join('');
+        html += `</div></section>`;
+      });
+
+      searchGroupsEl.innerHTML = html;
+      searchOverlay.classList.add('is-open');
+
+      searchGroupsEl.querySelectorAll('button[data-act="go"]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const dateStr = btn.getAttribute('data-date');
+          closeSearchModal();
+          jumpTo(dateStr);
+        });
+      });
+      searchGroupsEl.querySelectorAll('button[data-act="view"]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const id = btn.getAttribute('data-id');
+          closeSearchModal();
+          openViewModal(id);
+        });
+      });
+    }
+
+    function closeSearchModal(){ searchOverlay.classList.remove('is-open'); }
+    window.closeSearchModal = closeSearchModal;
+    searchOverlay.addEventListener('click', (e)=>{ if (e.target === searchOverlay) closeSearchModal(); });
+
+    function jumpTo(dateStr){
+      const d = new Date(dateStr + 'T00:00:00');
+      viewDate = new Date(d.getFullYear(), d.getMonth(), 1);
+      generateCalendar();
+      setTimeout(()=> openDayModal(dateStr), 0);
+      document.querySelector('.calendar').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    window.openEventModal = function(dateStr){
+      if (dayOverlay.classList.contains('is-open')) closeDayModal();
+      titleEl.textContent = 'Novo Evento';
+      form.reset();
+      if (selCliente) selCliente.value = '';
+      if(dateStr) document.getElementById('ev-data').value = dateStr;
+      overlay.classList.add('is-open');
+      setTimeout(()=> selCliente?.focus(), 30);
+      editingId = null;
+    };
+
+    function openEditModal(ev){
+      if (dayOverlay.classList.contains('is-open')) closeDayModal();
+
+      editingId = ev.id;
+      titleEl.textContent = 'Editar Evento';
+      overlay.classList.add('is-open');
+
+      if (selCliente) selCliente.value = ev.cliente_id || '';
+      document.getElementById('ev-qtd').value = ev.qtdPessoas || '';
+      document.getElementById('ev-nome').value = ev.nomeEvento || '';
+      document.getElementById('ev-data').value = ev.dataEvento || '';
+      document.getElementById('ev-inicio').value = ev.horarioInicio || '';
+      document.getElementById('ev-fim').value = ev.horarioFim || '';
+      document.getElementById('ev-servicos').value = ev.servicos || '';
+      document.getElementById('ev-preco').value = ev.preco || '';
+      document.getElementById('ev-forma').value = ev.formaPagamento || '';
+      document.getElementById('ev-observacao').value = ev.observacao || '';
+      const tipo = extractTipo(ev.servicos);
+      document.getElementById('ev-tipo').value = tipo || '';
+      document.getElementById('ev-arquivado').checked = !!ev.arquivado;
+    }
+
+    window.closeEventModal = function(){ overlay.classList.remove('is-open'); editingId = null; };
+    overlay.addEventListener('click', (e)=>{ if (e.target === overlay) closeEventModal(); });
+
+    let editingId = null;
+    let selectedDate = null;
+    let currentViewEvent = null;
+
+    window.openViewModal = function(idOrEv){
+      const ev = typeof idOrEv === 'object' ? idOrEv : eventos.find(e => String(e.id) === String(idOrEv));
+      if(!ev) return;
+
+      currentViewEvent = ev;
+      closeDayModal(); closeEventModal();
+
+      const tipo = extractTipo(ev.servicos) || 'não informado';
+      const hora = (ev.horarioInicio ? ev.horarioInicio : '') + (ev.horarioFim ? ' – ' + ev.horarioFim : '');
+      const precoFmt = formatBRL(ev.preco);
+
+      vTitle.textContent     = ev.nomeEvento || '(Sem título)';
+      vTipo.textContent      = 'Tipo: ' + tipo;
+      vDate.textContent      = formatBRDateLong(ev.dataEvento);
+      vTime.textContent      = hora || '—';
+      vCliente.textContent   = ev.cliente || '—';
+      vQtd.textContent       = ev.qtdPessoas ? String(ev.qtdPessoas) : '—';
+      vForma.textContent     = ev.formaPagamento || '—';
+      vServicos.textContent  = cleanServicos(ev.servicos) || '—';
+      vPreco.textContent     = precoFmt;
+      vObs.textContent       = ev.observacao || '—';
+
+      document.getElementById('view-modal-title').textContent = 'Detalhes do Evento';
+      viewOverlay.classList.add('is-open');
+    };
+
+    window.closeViewModal = function(){ viewOverlay.classList.remove('is-open'); currentViewEvent = null; };
+    viewOverlay.addEventListener('click', (e)=>{ if (e.target === viewOverlay) closeViewModal(); });
+
+    window.exportViewToPDF = function(){
+      const ev = currentViewEvent;
+      if(!ev) return;
+      const tipo = extractTipo(ev.servicos) || 'não informado';
+      const hora = (ev.horarioInicio ? ev.horarioInicio : '') + (ev.horarioFim ? ' – ' + ev.horarioFim : '');
+      const escape = (s)=> String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+
+      const html = `<!DOCTYPE html>
+      <html lang="pt-BR">
+      <head>
+        <meta charset="utf-8">
+        <title>Evento - ${escape(ev.nomeEvento || 'Sem título')}</title>
+        <style>
+          @page { size: A4; margin: 16mm 14mm 16mm 14mm; }
+          *{box-sizing:border-box}
+          body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Open Sans",Arial,sans-serif;color:#0b0b0b;margin:0}
+          .doc{display:flex;flex-direction:column;gap:14px}
+          .brand{display:flex;align-items:center;justify-content:space-between;gap:12px;border:2px solid #000;border-radius:12px;padding:12px 14px;background:#000;color:#fff}
+          .brand-left{display:flex;align-items:center;gap:10px}
+          .brand-logo{height:40px;width:auto;border-radius:6px;background:#fff;padding:4px}
+          .brand-title{margin:0;font-size:18px;letter-spacing:.3px}
+          .brand small{opacity:.85}
+          .hero{border:2px solid #000;border-radius:12px;padding:14px;background:linear-gradient(180deg,#fafafa,#f2f2f2)}
+          .hero-title{font-size:22px;font-weight:800;margin:0 0 8px}
+          .hero-meta{display:flex;gap:10px;flex-wrap:wrap;font-weight:600}
+          .pill{border:2px solid #000;border-radius:999px;padding:4px 10px;background:#fff}
+          .hero-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;color:#333}
+          .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+          .field{border:2px solid #000;border-radius:12px;padding:10px;background:#fff}
+          .label{font-size:12px;font-weight:800;opacity:.85;margin-bottom:4px}
+          .value{font-size:14px}
+          .highlight{border:2px solid #000;border-radius:12px;padding:14px;background:#000;color:#fff;display:flex;justify-content:space-between;align-items:center}
+          .hl-label{font-size:12px;opacity:.9}
+          .hl-value{font-size:18px;font-weight:900}
+          .note{border:2px dashed #000;border-radius:12px;padding:12px;background:#fff}
+          .note-title{font-weight:800;margin-bottom:6px}
+          .footer{display:flex;justify-content:space-between;align-items:center;margin-top:4px;color:#444;font-size:12px}
+          @media print {.no-print{display:none}}
+        </style>
+      </head>
+      <body>
+        <div class="doc">
+          <section class="brand">
+            <div class="brand-left">
+              <img class="brand-logo" src="${LOGO_URL}" alt="Logo">
+              <h1 class="brand-title">Celeiro de Eventos</h1>
+            </div>
+            <small>Comunicado do evento</small>
+          </section>
+
+          <section class="hero">
+            <h2 class="hero-title">${escape(ev.nomeEvento || '(Sem título)')}</h2>
+            <div class="hero-meta">
+              <span class="pill">Data: ${escape(formatBRDateLong(ev.dataEvento))}</span>
+              <span class="pill">Horário: ${escape(hora || '—')}</span>
+              <span class="pill">Tipo: ${escape(tipo)}</span>
+            </div>
+            <div class="hero-row">
+              Cliente: <strong>${escape(ev.cliente || '—')}</strong>
+              · Qtd. Pessoas: <strong>${ev.qtdPessoas || 0}</strong>
+            </div>
+          </section>
+
+          <section class="grid">
+            <div class="field">
+              <div class="label">Forma de Pagamento</div>
+              <div class="value">${escape(ev.formaPagamento || '—')}</div>
+            </div>
+            <div class="field">
+              <div class="label">Serviços</div>
+              <div class="value">${escape(cleanServicos(ev.servicos) || '—')}</div>
+            </div>
+          </section>
+
+          <section class="grid">
+            <div class="highlight">
+              <div class="hl-label">Preço</div>
+              <div class="hl-value">${escape(formatBRL(ev.preco))}</div>
+            </div>
+            <div class="note">
+              <div class="note-title">Observações</div>
+              <div>${escape(ev.observacao || '—')}</div>
+            </div>
+          </section>
+
+          <div class="footer">
+            <div>Gerado em: ${new Date().toLocaleString('pt-BR')}</div>
+            <div>Ref.: #${escape(String(ev.id || ''))}</div>
+          </div>
+        </div>
+      </body>
+      </html>`;
+
+      const iframe = document.createElement('iframe');
+      iframe.style.position = 'fixed'; iframe.style.right = '0'; iframe.style.bottom = '0';
+      iframe.style.width = '0'; iframe.style.height = '0'; iframe.style.border = '0';
+      document.body.appendChild(iframe);
+      const doc = iframe.contentDocument || iframe.contentWindow.document;
+      doc.open(); doc.write(html); doc.close();
+      iframe.onload = () => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+        setTimeout(()=> document.body.removeChild(iframe), 1200);
+      };
+    };
+
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+
+      const cliente_id = (selCliente?.value || '').trim();
+      const qtdPessoas = parseInt(document.getElementById('ev-qtd').value || '0', 10);
+      const nomeEvento = (document.getElementById('ev-nome').value || '').trim();
+      const dataEvento = document.getElementById('ev-data').value;
+      const horarioInicio = document.getElementById('ev-inicio').value;
+      const horarioFim    = document.getElementById('ev-fim').value;
+      const servicosTxt   = (document.getElementById('ev-servicos').value || '').trim();
+      const tipo          = document.getElementById('ev-tipo').value;
+      const preco         = (document.getElementById('ev-preco').value || '').trim();
+      const formaPagamento = document.getElementById('ev-forma').value || '';
+      const observacao    = (document.getElementById('ev-observacao').value || '').trim();
+      const arquivado     = document.getElementById('ev-arquivado').checked;
+
+      if(!cliente_id || !qtdPessoas || !nomeEvento || !dataEvento || !horarioInicio || !horarioFim || !preco){
+        alert('Preencha todos os campos obrigatórios (incluindo Cliente).');
+        return;
+      }
+
+      const servicos = tipo ? `tipo=${tipo}${servicosTxt ? '; ' + servicosTxt : ''}` : servicosTxt;
+      const payload = {
+        cliente_id,
+        qtdPessoas, nomeEvento, dataEvento, horarioInicio, horarioFim,
+        servicos, preco, formaPagamento, observacao, arquivado
+      };
+
+      try{
+        let res, saved;
+        if (editingId) {
+          res = await fetch(UPDATE_URL(editingId), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if(!res.ok) throw new Error(await res.text() || ('HTTP '+res.status));
+          const idx = eventos.findIndex(x => x.id === editingId);
+          if (idx >= 0) {
+            const cli = clientesData.find(c => String(c.id) === String(cliente_id));
+            const clienteNome = cli ? nomeCliente(cli) : eventos[idx].cliente;
+            eventos[idx] = { ...eventos[idx], ...payload, cliente: clienteNome };
+          }
+        } else {
+          res = await fetch(CREATE_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if(!res.ok) throw new Error(await res.text() || ('HTTP '+res.status));
+          saved = await res.json();
+          if (!saved.cliente && saved.cliente_id){
+            const cli = clientesData.find(c => String(c.id) === String(saved.cliente_id));
+            if (cli) saved.cliente = nomeCliente(cli);
+          }
+          const norm = normalizeEventos([saved])[0];
+          eventos.push(norm);
+        }
+
+        const rawDate = editingId ? payload.dataEvento : (saved?.dataEvento || payload.dataEvento);
+        const ymdStr = (rawDate || '').slice(0, 10);
+        const [yy, mm] = ymdStr.split('-').map(n => parseInt(n, 10));
+        if (!isNaN(yy) && !isNaN(mm)) viewDate = new Date(yy, mm - 1, 1);
+
+        closeEventModal();
+        closeDayModal();
+        generateCalendar();
+        if(searchQuery){
+          searchMatches = computeSearchMatches(searchQuery);
+          openSearchModal();
+        }
+      }catch(err){
+        console.error(err);
+        alert('Erro ao salvar evento: ' + err.message);
+      }
+    });
+
+    window.openDayModal = function(dateStr){
+      if (dayOverlay.classList.contains('is-open')) closeEventModal();
+      selectedDate = dateStr;
+      renderDayList();
+      dayOverlay.classList.add('is-open');
+      document.getElementById('day-modal-title').textContent =
+        'Eventos de ' + new Date(dateStr + 'T00:00:00').toLocaleDateString('pt-BR', { day:'2-digit', month:'long', year:'numeric' });
+    };
+    window.closeDayModal = function(){ dayOverlay.classList.remove('is-open'); selectedDate = null; };
+    dayOverlay.addEventListener('click', (e)=>{ if (e.target === dayOverlay) closeDayModal(); });
+
+    document.addEventListener('keydown', (e)=>{
+      if (e.key === 'Escape') {
+        closeEventModal();
+        closeDayModal();
+        closeViewModal();
+        closeSearchModal();
+      }
+    });
+    btnNewSameDay.addEventListener('click', function(){ if(selectedDate) openEventModal(selectedDate); });
+
+    function renderDayList(){
+      const list = eventos
+        .filter(e => e.dataEvento === selectedDate && !e.arquivado)
+        .sort((a,b) => (a.horarioInicio||'').localeCompare(b.horarioInicio||''));
+
+      if(list.length === 0){
+        dayListEl.innerHTML = '<div class="day-empty">Nenhum evento neste dia.</div>';
+        return;
+      }
+
+      dayListEl.innerHTML = list.map(ev => {
+        const tipo = extractTipo(ev.servicos);
+        const cls  = TYPE_CLASS[tipo] || 'chip--outros';
+        const theHora = (ev.horarioInicio ? ev.horarioInicio : '') + (ev.horarioFim ? '–' + ev.horarioFim : '');
+        return `
+          <div class="day-item">
+            <div class="day-item-info">
+              <span class="chip ${cls}">${theHora ? theHora + ' · ' : ''}${escapeHtml(ev.nomeEvento)}</span>
+              <div class="day-item-sub">${escapeHtml(ev.cliente)} · ${ev.qtdPessoas || 0} pessoa(s) · ${formatBRL(ev.preco)}</div>
+            </div>
+            <div class="day-item-actions">
+              <button type="button" class="btn-ghost" data-act="view" data-id="${ev.id}">Ver</button>
+              <button type="button" class="btn-ghost" data-act="edit" data-id="${ev.id}">Editar</button>
+              <button type="button" class="btn-primary" data-act="delete" data-id="${ev.id}">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      dayListEl.querySelectorAll('button[data-act]').forEach(btn => {
+        btn.addEventListener('click', async function(){
+          const id = this.getAttribute('data-id');
+          const act = this.getAttribute('data-act');
+          const ev = eventos.find(e => String(e.id) === String(id));
+          if(!ev) return;
+
+          if(act === 'view'){
+            openViewModal(ev);
+          } else if(act === 'edit'){
+            openEditModal(ev);
+          } else if(act === 'delete'){
+            if(!confirm('Deseja excluir este evento?')) return;
+            try{
+              const res = await fetch(DELETE_URL(id), { method: 'POST' });
+              if(!res.ok) throw new Error(await res.text() || ('HTTP '+res.status));
+              eventos = eventos.filter(x => String(x.id) !== String(id));
+              renderDayList();
+              generateCalendar();
+              if(searchQuery){
+                searchMatches = computeSearchMatches(searchQuery);
+                openSearchModal();
+              }
+            }catch(err){
+              console.error(err);
+              alert('Erro ao excluir: ' + err.message);
+            }
+          }
+        });
+      });
+    }
+
+    function generateCalendar(){
+      const year  = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+
+      monthYearEl.textContent = viewDate.toLocaleDateString('pt-BR', { month:'long', year:'numeric' });
+
+      const first = new Date(year, month, 1);
+      const last  = new Date(year, month+1, 0);
+      const startWeekday = first.getDay();
+      const daysInMonth  = last.getDate();
+
+      let html = '<thead><tr><th>Dom</th><th>Seg</th><th>Ter</th><th>Qua</th><th>Qui</th><th>Sex</th><th>Sáb</th></tr></thead><tbody>';
+
+      let day = 1;
+      for(let r=0; r<6; r++){
+        html += '<tr>';
+        for(let c=0; c<7; c++){
+          if ((r === 0 && c < startWeekday) || day > daysInMonth) {
+            html += '<td></td>';
+          } else {
+            const cellDate = new Date(year, month, day);
+            const key = ymd(cellDate);
+
+            const dayEvents = eventos
+              .filter(ev => ev.dataEvento === key && !ev.arquivado)
+              .sort((a,b) => (a.horarioInicio || '').localeCompare(b.horarioInicio || ''));
+
+            const maxShow = 3;
+            const show = dayEvents.slice(0, maxShow);
+
+            const chips = show.map(ev => {
+              const tipo = extractTipo(ev.servicos);
+              const cls  = TYPE_CLASS[tipo] || 'chip--outros';
+              const hora = (ev.horarioInicio ? ev.horarioInicio : '') + (ev.horarioFim ? '–' + ev.horarioFim : '');
+              const label = `${hora ? hora + ' · ' : ''}${escapeHtml(ev.nomeEvento)}`;
+              return `<span class="chip ${cls}" title="${escapeHtml(ev.nomeEvento)}">${label}</span>`;
+            }).join('');
+
+            const more = dayEvents.length - show.length;
+
+            html += `
+              <td data-date="${key}" onclick="openDayModal('${key}')">
+                <span class="date-number">${day}</span>
+                <div class="events">
+                  ${chips || ''}
+                  ${more > 0 ? `<span class="chip chip--more">+${more} evento(s)</span>` : ''}
+                </div>
+              </td>`;
+            day++;
+          }
+        }
+        html += '</tr>';
+        if (day > daysInMonth) break;
+      }
+      html += '</tbody>';
+
+      if (table.innerHTML !== html) table.innerHTML = html;
+
+      renderSearchHint();
+    }
+
+    window.changeMonth = function(delta){ viewDate.setMonth(viewDate.getMonth() + delta); generateCalendar(); };
+
+    window.searchEvents = function(){
+      searchQuery = (searchInput.value || '').trim();
+      searchMode = (searchFilterEl?.value || 'all');
+      searchMatches = computeSearchMatches(searchQuery);
+      openSearchModal();
+    };
+    searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); searchEvents(); } });
+
+    generateCalendar();
+
+    function eventsSignature(list){
+      return list.map(e =>
+        `${e.id}|${e.dataEvento}|${e.horarioInicio}|${e.horarioFim}|${e.cliente}|${e.nomeEvento}|${e.preco}|${e.arquivado?1:0}`
+      ).join('~');
+    }
+
+    async function refreshEvents(){
+      try{
+        const res = await fetch(LIVE_URL, { headers: { 'Accept':'application/json' }, cache: 'no-store' });
+        if(!res.ok) return;
+        const data = await res.json();
+        const next = normalizeEventos(data);
+
+        const prevSig = eventsSignature(eventos);
+        const nextSig = eventsSignature(next);
+        if (nextSig === prevSig) return;
+
+        eventos = next;
+
+        if (searchQuery) {
+          searchMatches = computeSearchMatches(searchQuery);
+          openSearchModal();
+        }
+
+        generateCalendar();
+
+        if (selectedDate && dayOverlay.classList.contains('is-open')) {
+          renderDayList();
+        }
+      }catch(err){
+        console.warn('Falha ao atualizar eventos:', err);
+      }
+    }
+
+    setInterval(refreshEvents, 3000);
+  })();
+  </script>
+</body>
+</html>

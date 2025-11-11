@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta http-equiv="X-UA-Compatible" content="ie=edge"/>
+  <title>Login</title>
+
+  <!-- base garante que imagens/links relativos dos parciais apontem para a raiz -->
+  <base href="/">
+
+  <link rel="stylesheet" href="/css/formatar.css"/>
+  <link rel="stylesheet" href="/css/login.css">
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.2/css/all.css">
+  <link rel="icon" type="image/png" href="/imagens/favicon.ico"/>
+
+  <style>
+    /* ajuda a posicionar o botão olho dentro do campo */
+    .label-input{position:relative}
+    .toggle-pass{
+      position:absolute; right:10px; top:50%; transform:translateY(-50%);
+      background:transparent; border:0; color:#666; cursor:pointer; padding:6px;
+      display:inline-grid; place-items:center; border-radius:8px;
+    }
+    .toggle-pass:focus{outline:2px solid #0003}
+  </style>
+</head>
+<body id="principal">
+  <%- include('../partials/header_user') %>
+
+  <main>
+    <div class="login-container">
+      <div class="second-column">
+        <h2 class="title-second">Realizar Login</h2>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+          <p class="error"><%= error %></p>
+        <% } %>
+
+        <form class="form" method="post" action="/admin/login">
+          <label class="label-input">
+            <i class="far fa-envelope icon-modify"></i>
+            <input type="text" name="login" placeholder="E-mail ou nome de usuário" required>
+          </label>
+
+          <label class="label-input">
+            <i class="fas fa-lock icon-modify"></i>
+            <input id="passwordField" type="password" name="password" placeholder="Senha" required>
+            <button id="togglePass" class="toggle-pass" type="button" aria-label="Mostrar senha" aria-pressed="false">
+              <i class="far fa-eye"></i>
+            </button>
+          </label>
+
+          <button class="btn btn-second" type="submit">Entrar</button>
+        </form>
+
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/contato_footer_user') %>
+  <%- include('../partials/footer_user') %>
+
+  <script>
+    // Toggle mostrar/ocultar senha
+    (function(){
+      const btn = document.getElementById('togglePass');
+      const input = document.getElementById('passwordField');
+      if (!btn || !input) return;
+      btn.addEventListener('click', function(e){
+        e.preventDefault();
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        this.setAttribute('aria-pressed', String(show));
+        this.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
+        this.innerHTML = show ? '<i class="far fa-eye-slash"></i>' : '<i class="far fa-eye"></i>';
+      });
+    })();
+  </script>
+</body>
+</html>

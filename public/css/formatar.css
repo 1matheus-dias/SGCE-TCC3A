@@ -1,0 +1,164 @@
+:root{
+	--header-bg:#000;
+	--header-fg:#fff;
+  }
+  
+  /* ============ resets simples ============ */
+  html, body{
+	margin:0;
+	padding:0;
+	height:100%;                /* ajuda no cálculo da altura */
+  }
+  *, *::before, *::after{ box-sizing:border-box; }
+  
+  /* Torna o body um contêiner flex em coluna
+	 e garante que ele ocupe a viewport inteira */
+  body{
+	min-height:100dvh;          /* usa dvh p/ mobile (barra dinâmica) */
+	display:flex;
+	flex-direction:column;
+  }
+  
+ /* =========================
+   HEADER (header_user.ejs)
+   ========================= */
+
+/* alturas e padding do header controlados por variáveis */
+:root{
+	--header-bg:#000;
+	--header-fg:#fff;
+	--header-h: 84px;          /* altura alvo (desktop) */
+	--header-pad-y: 12px;       /* padding vertical */
+  }
+  
+  /* desktop/tablet */
+  header#inicial{
+	background:var(--header-bg);
+	color:var(--header-fg);
+  
+	display:flex;
+	align-items:center;
+	gap:16px;
+  
+	/* altura e espaçamento */
+	min-height:var(--header-h);
+	padding:var(--header-pad-y) 16px;
+  
+	width:100%;
+	margin:0;
+	border-radius:0;
+  
+	position:relative;
+	z-index:10;
+  }
+  
+  /* a logo usa a ALTURA do header (não a largura),
+	 assim ela nunca “escapa” nem fica cortada */
+  header#inicial img.celeiro{
+	height:calc(var(--header-h) - (var(--header-pad-y) * 2));
+	width:auto;
+	display:block;
+  }
+  
+  /* menu desktop */
+  header#inicial nav.menu{
+	margin-left:auto;
+	display:flex;
+	align-items:center;
+  }
+  header#inicial nav.menu h3{ display:none; }
+  header#inicial nav.menu ol{
+	display:flex;
+	align-items:center;
+	gap:14px;
+	list-style:none;
+	margin:0;
+	padding:0;
+  }
+  header#inicial nav.menu li{ margin:0; padding:0; }
+  header#inicial nav.menu a{
+	color:var(--header-fg);
+	text-decoration:none;
+	font-size:15px;
+	line-height:1;
+	padding:10px 12px;
+	border-radius:8px;
+	transition:background-color .2s, color .2s, text-decoration-color .2s;
+  }
+  header#inicial nav.menu a:hover{
+	background:rgba(255,255,255,.08);
+	text-decoration:underline;
+  }
+  
+  /* hamburger (mobile) */
+  header#inicial .hamburger{
+	display:none;
+	width:40px; height:40px;
+	border:1px solid rgba(255,255,255,.2);
+	border-radius:8px;
+	align-items:center; justify-content:center; gap:4px;
+	cursor:pointer;
+	z-index:20;
+  }
+  header#inicial .hamburger span{
+	width:20px; height:2px; background:var(--header-fg); display:block;
+  }
+  header#inicial .nav-toggle{ display:none; }
+  
+  /* MOBILE: encolhe um pouco o header e a logo acompanha */
+  @media (max-width:992px){
+	:root{
+	  --header-h: 70px;        /* altura alvo no mobile/tablet */
+	  --header-pad-y: 10px;
+	}
+  
+	header#inicial .hamburger{ display:inline-flex; }
+  
+	header#inicial nav.menu{
+	  position:absolute; left:0; right:0; top:100%;
+	  background:#000; display:none; padding:12px 10px;
+	  border-radius:0 0 8px 8px; box-shadow:0 10px 20px rgba(0,0,0,.25);
+	  z-index:15;
+	}
+	header#inicial nav.menu ol{ flex-direction:column; align-items:stretch; gap:6px; }
+	header#inicial nav.menu a{ display:block; padding:12px 14px; }
+  
+	/* abre/fecha via checkbox */
+	header#inicial .nav-toggle:checked + .hamburger + nav.menu{ display:block; }
+  }
+  
+  
+  /* =========================
+	 FOOTER (footer_user/ footer)
+	 ========================= */
+  footer#principio{
+	background:#000;
+	color:#fff;
+  
+	width:100%;
+	margin:0;                      /* encosta nas bordas */
+	padding:16px 12px;
+	text-align:center;
+	border-radius:0;
+  
+	/* empurra o footer para o fundo da página
+	   quando o conteúdo é curto */
+	margin-top:auto;
+  }
+  
+  footer#principio a{
+	color:#fff;
+	text-decoration:underline;
+  }
+  footer#principio h5,
+  footer#principio h6{
+	margin:0;
+	line-height:1.5;
+  }
+  
+  /* ajustes finos */
+  @media (max-width:480px){
+	header#inicial{ padding:8px 12px; }
+	footer#principio{ padding:14px 10px; }
+  }
+  
